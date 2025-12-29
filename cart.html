@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MKB Supermarket | Shopping Cart</title>
+
+        <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <script src="Js/script.js" defer></script>
+    </head>
+    <body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-content">
+                    <p class="welcome-text">
+                        Welcome to MKB Supermarket - Your Online Grocery Store !
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="header-main">
+            <div class="container">
+                <div class="header-content">
+
+                    <div class="logo">
+                        <div class="logo-circle">MKB</div>
+                        <div class="logo-text">
+                            <h1>MKB</h1>
+                            <p>Supermarket</p>
+                        </div>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <!-- Back Button -->
+                        <button class="btn-icon" onclick="history.back()">
+                            <i class="fas fa-arrow-left"></i>
+                            <span class="desktop-only">Back</span>
+                        </button>
+
+                        <!-- Home Button -->
+                        <button class="btn-icon" onclick="window.location.href='index.html'">
+                            <i class="fas fa-home"></i>
+                            <span class="desktop-only">Home</span>
+                        </button>
+
+                        <!-- Mobile Menu Button -->
+                        <button class="btn-icon mobile-menu-btn" onclick="toggleMobileMenu()">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CART PAGE -->
+    <main class="section active">
+        <div class="container">
+
+            <div class="section-header">
+                <h2>Shopping Cart</h2>
+                <p>Review your selected items</p>
+            </div>
+
+            <div class="cart-page">
+
+                <div class="cart-items" id="cartBody">
+                    <!-- Cart items rendered by JS -->
+                </div>
+
+                <div class="cart-summary" id="cartFooter">
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <strong id="cartTotal">Rs. 0.00</strong>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" onclick="checkout()">
+                        Proceed to Checkout
+                    </button>
+
+                    <button class="btn btn-secondary btn-block"
+                            onclick="window.location.href='products.html'">
+                        Continue Shopping
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+
+            <div class="footer-grid">
+
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <div class="logo-circle">MKB</div>
+                        <div class="logo-text">
+                            <h3>MKB</h3>
+                            <p>Supermarket</p>
+                        </div>
+                    </div>
+                    <p>
+                        Your trusted online grocery store in Sri Lanka. With over
+                        40 years of excellence, we deliver fresh and affordable groceries.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="index.html#categories">Categories</a></li>
+                        <li><a href="index.html#contact">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#">My Account</a></li>
+                        <li><a href="#">Delivery Info</a></li>
+                        <li><a href="#">Return Policy</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Contact Info</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> Dehiwala, Sri Lanka</li>
+                        <li><i class="fas fa-phone"></i> +94 11 273 9444</li>
+                        <li><i class="fas fa-envelope"></i> info@mkb.lk</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 MKB Supermarket. All rights reserved.</p>
+            </div>
+
+        </div>
+    </footer>
+
+    </body>
+</html>

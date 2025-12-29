@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MKB Supermarket | Products</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="Js/script.js" defer></script>
+    <script src="Js/product.js" defer></script>
+</head>
+<body>
+
+<!-- HEADER -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-content">
+                    <p class="welcome-text">Welcome to MKB Supermarket - Your Online Grocery Store !</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="header-main">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-circle">MKB</div>
+                        <div class="logo-text">
+                            <h1>MKB</h1>
+                            <p>Supermarket</p>
+                        </div>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Search for products">
+                        <button class="search-btn" onclick="searchProducts()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <button class="btn-icon" id="loginBtn" onclick="showLogin()">
+                            <i class="fas fa-user"></i>
+                            <span class="desktop-only">Login</span>
+                        </button>
+                        <button class="btn-icon cart-btn" onclick="window.location.href='cart.html'">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cartBadge">0</span>
+                        </button>
+                        <button class="btn-icon mobile-menu-btn" onclick="toggleMobileMenu()">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <nav class="nav">
+        <div class="container">
+            <ul class="nav-menu">
+                <li><a href="index.html">Back to home</a></li>
+            </ul>
+        </div>
+    </nav>
+
+</header>
+
+<!-- MAIN --> 
+<main class="section active">
+    <div class="container">
+
+        <div class="section-header">
+            <h2>All Products</h2>
+            <p>Browse our complete range of grocery items</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="product-filters">
+            <input type="text" id="productSearchInput"
+                   placeholder="Search products..."
+                   onkeyup="filterProducts()">
+
+            <select id="categoryFilter" onchange="filterProducts()">
+                <option value="all">All Categories</option>
+                <option value="rice">Rice</option>
+                <option value="fruits">Fruits</option>
+                <option value="vegetables">Vegetables</option>
+                <option value="dairy">Dairy</option>
+            </select>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="products-grid" id="productsGrid"></div>
+
+    </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+
+        <div class="footer-grid">
+
+            <div class="footer-col">
+                <div class="footer-logo">
+                    <div class="logo-circle">MKB</div>
+                    <div class="logo-text">
+                        <h3>MKB</h3>
+                        <p>Supermarket</p>
+                    </div>
+                </div>
+                <p>
+                    Your trusted online grocery store in Sri Lanka. With over
+                    40 years of excellence, we deliver fresh and affordable groceries.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="index.html#categories">Categories</a></li>
+                    <li><a href="index.html#about" onclick="showSection('about')">About Us</a></li>
+                    <li><a href="index.html#contact" onclick="showSection('contact')">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="#">My Account</a></li>
+                    <li><a href="#">Delivery Info</a></li>
+                    <li><a href="#">Return Policy</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Contact Info</h4>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> Dehiwala, Sri Lanka</li>
+                    <li><i class="fas fa-phone"></i> +94 11 273 9444</li>
+                    <li><i class="fas fa-envelope"></i> info@mkb.lk</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2025 MKB Supermarket. All rights reserved.</p>
+        </div>
+
+    </div>
+</footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content modal-small">
+            <button class="close-btn" onclick="closeLogin()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Welcome Back</h2>
+            <p>Login to your MKB Supermarket account</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="username" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginpassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+            
+            <p class="text-center">Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content modal-small">
+            <button class="close-btn" onclick="closeRegister()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Create Account</h2>
+            <p>Register for MKB Supermarket</p>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+94771234567" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register</button>
+                <!-- message -->
+                <div id="registerMessage" style="margin-top: 10px; color: green;"></div>
+            </form>
+            
+            <p class="text-center">Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+        </div>
+    </div>
+
+    </body>
+</html>

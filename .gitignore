@@ -1,0 +1,78 @@
+# =========================
+# Node Dependencies
+# =========================
+node_modules/
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Runtime Data
+# =========================
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# =========================
+# Environment Variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Build Output
+# =========================
+dist/
+build/
+out/
+coverage/
+
+# =========================
+# Cache
+# =========================
+.cache/
+.npm/
+.eslintcache
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Editor / IDE
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# =========================
+# Framework-Specific
+# =========================
+.next/
+.nuxt/
+.svelte-kit/
+
+# =========================
+# Database (if local)
+# =========================
+*.sqlite
+*.db
+
+# =========================
+# Temporary Files
+# =========================
+tmp/
+temp/

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>MKB Supermarket | Admin Page</title>
+
+        <link rel="stylesheet" href="styles.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <script src="Js/script.js" defer></script>
+    </head>
+<body class="admin-body">
+
+    <!-- ADMIN AUTH CHECK -->
+    <script>
+        const user = JSON.parse(localStorage.getItem("loggedUser"));
+        if (!user || user.role !== "admin") {
+            window.location.href = "index.html";
+        }
+    </script>
+
+    <!-- HEADER (NO LOGO) -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-content">
+                    <p class="welcome-text">Welcome to MKB Supermarket - Your Online Grocery Store !</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ADMIN LAYOUT -->
+    <div class="admin-container">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <!-- SIDEBAR LOGO -->
+            <div class="admin-logo">
+                <div class="logo-circle">MKB</div>
+                <h3>MKB Admin</h3>
+            </div>
+
+            <ul class="admin-menu">
+                <li class="active"><i class="fas fa-box"></i> Products</li>
+                <li><i class="fas fa-users"></i> Customers</li>
+                <li><i class="fas fa-envelope"></i> Messages</li>
+                <li onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
+            </ul>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-content">
+
+            <!-- PRODUCTS -->
+            <section class="admin-section">
+                <h2>Product Management</h2>
+
+                <form class="admin-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input type="text">
+                        </div>
+                        <div class="form-group">
+                            <label>Price (LKR)</label>
+                            <input type="number">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Product Image</label>
+                        <input type="file">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea rows="4"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="button">Add</button>
+                        <button class="btn btn-warning" type="button">Update</button>
+                        <button class="btn btn-danger" type="button">Delete</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- CUSTOMERS -->
+            <section class="admin-section">
+                <h2>Customers</h2>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Name</th><th>Email</th><th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>John Doe</td><td>john@email.com</td><td>0771234567</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- MESSAGES -->
+            <section class="admin-section">
+                <h2>Messages</h2>
+                <div class="message-card">
+                    <p><strong>From:</strong> customer@email.com</p>
+                    <p>Do you have fresh vegetables today?</p>
+                </div>
+            </section>            
+        </main>
+    </div>
+    <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-bottom">
+                    <p>&copy; 2025 MKB Supermarket. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </body>        
+</html>

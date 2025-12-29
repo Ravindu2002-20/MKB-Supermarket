@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MKB Supermarket - Online Grocery Shopping</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!--header-->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <div class="header-top-content">
+                    <p class="welcome-text">Welcome to MKB Supermarket - Your Online Grocery Store !</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="header-main">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-circle">MKB</div>
+                        <div class="logo-text">
+                            <h1>MKB</h1>
+                            <p>Supermarket</p>
+                        </div>
+                    </div>
+                    
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Search for products">
+                        <button class="search-btn" onclick="searchProducts()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <button class="btn-icon" id="loginBtn" onclick="showLogin()">
+                            <i class="fas fa-user"></i>
+                            <span class="desktop-only">Login</span>
+                        </button>
+                        <button class="btn-icon cart-btn" onclick="window.location.href='cart.html'">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cartBadge">0</span>
+                        </button>
+                        <button class="btn-icon mobile-menu-btn" onclick="toggleMobileMenu()">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="nav">
+            <div class="container">
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#home" onclick="showSection('home')">Home</a></li>
+                    <li><a href="#categories" onclick="showSection('categories')">All Categories</a></li>
+                    <li><a href="products.html">Products</a></li>
+                    <li><a href="#about" onclick="showSection('about')">About Us</a></li>
+                    <li><a href="#contact" onclick="showSection('contact')">Contact Us</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <script src="Js/script.js"></script>
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <!-- Hero Carousel -->
+            <div class="hero-carousel">
+                <div class="carousel-container">                   
+                    <div class="carousel-slide active">
+                        <img src= "Assets\Hero banner.jpeg" alt="Banner">
+                        <div class="carousel-content">
+                            <h2>Fresh Groceries Delivered</h2>
+                            <p>Shop fresh produce, meat, and daily essentials</p>
+                            <button class="btn btn-primary" onclick="window.location.href='products.html'">Shop Now</button>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="Assets/Hero banner 2.jpeg" alt="Banner">
+                        <div class="carousel-content">
+                            <h2>Special Offers This Week</h2>
+                            <p>Save up to 30% on selected items</p>
+                            <button class="btn btn-primary" onclick="window.location.href='products.html'">View Deals</button>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="Assets/Hero banner 3.jpeg" alt="Banner">
+                        <div class="carousel-content">
+                            <h2>Organic & Fresh</h2>
+                            <p>Farm-fresh fruits and vegetables daily</p>
+                            <button class="btn btn-primary" onclick="window.location.href='products.html'">Explore</button>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-btn prev" onclick="changeSlide(-1)">
+                    <i class="fas fa-chevron-left"></i>
+                </button>                 
+                <button class="carousel-btn next" onclick="changeSlide(1)">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <div class="carousel-dots" id="carouselDots"></div>
+            </div>
+            
+            <!-- Categories Section -->
+            <div class="container">
+                <div class="section-header">
+                    <h2>Shop by Category</h2>
+                </div>
+                <div class="categories-grid" id="categoriesGrid"></div>
+            </div>
+            
+            <!-- Features Section -->
+            <div class="container">
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <h3>Wide Variety</h3>
+                        <p>Thousands of products across all categories</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shopping-basket"></i>
+                        </div>
+                        <h3>Pick-Up</h3>
+                        <p>Skip the line, we've got your order ready</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <h3>Cash on Delivery</h3>
+                        <p>Pay conveniently when you receive your order</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <h3>Fresh & Quality</h3>
+                        <p>Only the freshest and highest quality products</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CTA Section -->
+            <div class="cta-section">
+                <div class="container">
+                    <h2>Start Shopping Today !</h2>
+                    <p>Get fresh groceries delivered to your doorstep.</p>
+                    <button class="btn btn-primary-inverse" onclick="window.location.href='products.html'">Browse Products</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Categories Section -->
+        <section id="categories" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>All Categories</h2>
+                    <p>Browse our wide selection of product categories</p>
+                </div>
+                <div class="categories-list" id="categoriesList"></div>
+            </div>
+        </section>
+        
+        <!-- Contact Section -->
+        <section id="contact" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Contact Us</h2>
+                    <p>Have a question or need assistance? We're here to help!</p>
+                </div>
+                
+                <div class="contact-container">
+                    <div class="contact-form">
+                        <h3>Send us a message</h3>
+                        <form onsubmit="submitContactForm(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Name</label>
+                                    <input type="text" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <input type="text" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Message</label>
+                                <textarea rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Send Message</button>
+                        </form>
+                    </div>
+                    
+                    <div class="contact-info">
+                        <h3>Contact Information</h3>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Address</strong>
+                                <p>MKB Ceylon (Pvt) Ltd,<br>84, Galle Road,<br>Dehiwala, Sri Lanka</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <strong>Phone</strong>
+                                <p>+94 11 273 9444</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <strong>Email</strong>
+                                <p>info@mkb.lk</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Working Hours</strong>
+                                <p>Mon - Sun: 8:00 AM - 11:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="footer-logo">
+                        <div class="logo-circle">MKB</div>
+                        <div class="logo-text">
+                            <h3>MKB</h3>
+                            <p>Supermarket</p>
+                        </div>
+                    </div>
+                    <p>Your trusted online grocery store in Sri Lanka. With 40 years of excellance, 
+                        we offer high quality and fresh products at a more affordable prices.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home" onclick="showSection('home')">Home</a></li>
+                        <li><a href="#categories" onclick="showSection('categories')">Categories</a></li>
+                        <li><a href="products.html">Products</a></li>
+                        <li><a href="#about" onclick="showSection('about')">About Us</a></li>
+                        <li><a href="#contact" onclick="showSection('contact')">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#">My Account</a></li>
+                        <li><a href="#">Delivery Information</a></li>
+                        <li><a href="#">Return Policy</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h4>Contact Info</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i>  MKB Ceylon (Pvt) Ltd, 84, Galle Road,Dehiwala, Sri Lanka</li>
+                        <li><i class="fas fa-phone"></i> +94 11 273 9444</li>
+                        <li><i class="fas fa-envelope"></i>  info@mkb.lk</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 MKB Supermarket. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content modal-small">
+            <button class="close-btn" onclick="closeLogin()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Welcome Back</h2>
+            <p>Login to your MKB Supermarket account</p>
+            
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="username" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginpassword" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login</button>
+            </form>
+            
+            <p class="text-center">Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content modal-small">
+            <button class="close-btn" onclick="closeRegister()">
+                <i class="fas fa-times"></i>
+            </button>
+            <h2>Create Account</h2>
+            <p>Register for MKB Supermarket</p>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+94771234567" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="registerPassword" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register</button>
+                <!-- message -->
+                <div id="registerMessage" style="margin-top: 10px; color: green;"></div>
+            </form>
+            
+            <p class="text-center">Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+        </div>
+    </div>
+</body>
+</html>
