@@ -1,6 +1,7 @@
 /* init */
 document.addEventListener("DOMContentLoaded", function () {
     showSection("home");
+    loadCategories();
 });
 
 /* section switching */
@@ -196,6 +197,42 @@ function checkout() {
     alert("Checkout successful.");
     localStorage.removeItem("cart");
     updateCartDisplay();
+    
+    /* load categories */
+    function loadCategories() {
+        fetch("http://localhost:3000/api/categories")
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    displayCategories(data.categories);
+                } else {
+                    console.error("Failed to load categories");
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching categories:", err);
+            });
+    }
+    
+    function displayCategories(categories) {
+        const grid = document.getElementById("categoriesGrid");
+        if (!grid) return;
+    
+        grid.innerHTML = "";
+        categories.forEach(category => {
+            const card = document.createElement("div");
+            card.className = "category-card";
+            card.onclick = () => window.location.href = `products.html?category=${encodeURIComponent(category.name)}`;
+            card.innerHTML = `
+                <img src="${category.image}" alt="${category.name}" onerror="this.src='assets/placeholder.jpg'">
+                <div class="category-card-content">
+                    <h3>${category.name}</h3>
+                    <p>${category.description}</p>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
 }
 
 /* login modal */
