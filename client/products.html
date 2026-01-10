@@ -85,15 +85,24 @@
 
             <select id="categoryFilter" onchange="filterProducts()">
                 <option value="all">All Categories</option>
-                <option value="rice">Rice</option>
-                <option value="fruits">Fruits</option>
-                <option value="vegetables">Vegetables</option>
-                <option value="dairy">Dairy</option>
             </select>
+
+            <select id="sortFilter" onchange="filterProducts()">
+                <option value="">Sort by</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="name_desc">Name (Z-A)</option>
+                <option value="price">Price (Low to High)</option>
+                <option value="price_desc">Price (High to Low)</option>
+            </select>
+
+            <button class="btn btn-secondary" onclick="refreshProducts()">Refresh Products</button>
         </div>
 
         <!-- Products Grid -->
         <div class="products-grid" id="productsGrid"></div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
 
     </div>
 </main>

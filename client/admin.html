@@ -7,7 +7,7 @@
 
         <link rel="stylesheet" href="styles.css">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <script src="js/script.js" defer></script>
+        <script src="js/admin.js" defer></script>
     </head>
 <body class="admin-body">
 
@@ -43,9 +43,11 @@
             </div>
 
             <ul class="admin-menu">
-                <li class="active"><i class="fas fa-box"></i> Products</li>
-                <li><i class="fas fa-users"></i> Customers</li>
-                <li><i class="fas fa-envelope"></i> Messages</li>
+                <li class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</li>
+                <li data-section="products"><i class="fas fa-box"></i> Products</li>
+                <li data-section="orders"><i class="fas fa-shopping-cart"></i> Orders</li>
+                <li data-section="customers"><i class="fas fa-users"></i> Customers</li>
+                <li data-section="messages"><i class="fas fa-envelope"></i> Messages</li>
                 <li onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</li>
             </ul>
 
@@ -54,63 +56,161 @@
         <!-- MAIN CONTENT -->
         <main class="admin-content">
 
+            <!-- DASHBOARD -->
+            <section id="dashboard-section" class="admin-section">
+                <div class="dashboard-welcome">
+                    <div class="welcome-logo">
+                        <div class="logo-circle">MKB</div>
+                    </div>
+                    <h1>Welcome to MKB Admin Panel</h1>
+                    <p>Manage your supermarket efficiently with our comprehensive admin tools</p>
+                </div>
+
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-box"></i>
+                        <div class="stat-info">
+                            <h3 id="totalProducts">0</h3>
+                            <p>Total Products</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shopping-cart"></i>
+                        <div class="stat-info">
+                            <h3 id="totalOrders">0</h3>
+                            <p>Total Orders</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <h3 id="totalCustomers">0</h3>
+                            <p>Total Customers</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-envelope"></i>
+                        <div class="stat-info">
+                            <h3 id="totalMessages">0</h3>
+                            <p>New Messages</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button class="btn btn-primary" onclick="showSection('products')">
+                        <i class="fas fa-box"></i> Manage Products
+                    </button>
+                    <button class="btn btn-primary" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart"></i> View Orders
+                    </button>
+                    <button class="btn btn-primary" onclick="showSection('customers')">
+                        <i class="fas fa-users"></i> Manage Customers
+                    </button>
+                    <button class="btn btn-primary" onclick="showSection('messages')">
+                        <i class="fas fa-envelope"></i> Check Messages
+                    </button>
+                </div>
+            </section>
+
             <!-- PRODUCTS -->
-            <section class="admin-section">
+            <section id="products-section" class="admin-section" style="display:none;">
                 <h2>Product Management</h2>
 
-                <form class="admin-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Product Name</label>
-                            <input type="text">
+                <div class="product-form-card">
+                    <h3><i class="fas fa-plus-circle"></i> Add/Edit Product</h3>
+                    <form class="admin-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Product Name</label>
+                                <input type="text" placeholder="Enter product name">
+                            </div>
+                            <div class="form-group">
+                                <label>Price (LKR)</label>
+                                <input type="number" placeholder="0.00" step="0.01">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Price (LKR)</label>
-                            <input type="number">
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Product Image</label>
+                                <input type="file" accept="image/*">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Category</label>
+                                <select id="productCategory">
+                                    <option value="">Select Category</option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="form-group">
-                        <label>Product Image</label>
-                        <input type="file">
-                    </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" type="button" id="addProductBtn">
+                                <i class="fas fa-plus"></i> Add Product
+                            </button>
+                            <button class="btn btn-warning" type="button" id="updateProductBtn" style="display:none;">
+                                <i class="fas fa-edit"></i> Update Product
+                            </button>
+                            <button class="btn btn-secondary" type="button" id="cancelBtn" style="display:none;">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
 
-                    <div class="form-group">
-                        <label>Description</label>
-                        <textarea rows="4"></textarea>
+                <div class="products-table-card">
+                    <h3><i class="fas fa-list"></i> Existing Products</h3>
+                    <div class="table-container">
+                        <table class="admin-table" id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
                     </div>
+                </div>
 
-                    <div class="form-actions">
-                        <button class="btn btn-primary" type="button">Add</button>
-                        <button class="btn btn-warning" type="button">Update</button>
-                        <button class="btn btn-danger" type="button">Delete</button>
-                    </div>
-                </form>
+                <div id="productsPagination" class="pagination" style="margin-top: 20px;"></div>
+            </section>
+
+            <!-- ORDERS -->
+            <section id="orders-section" class="admin-section" style="display:none;">
+                <h2>Orders</h2>
+                <table class="admin-table" id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Name</th><th>Order Type</th><th>Address</th><th>Date</th><th>Status</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
             </section>
 
             <!-- CUSTOMERS -->
-            <section class="admin-section">
+            <section id="customers-section" class="admin-section" style="display:none;">
                 <h2>Customers</h2>
-                <table class="admin-table">
+                <table class="admin-table" id="customersTable">
                     <thead>
                         <tr>
                             <th>#</th><th>Name</th><th>Email</th><th>Phone</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>1</td><td>John Doe</td><td>john@email.com</td><td>0771234567</td></tr>
                     </tbody>
                 </table>
             </section>
 
             <!-- MESSAGES -->
-            <section class="admin-section">
+            <section id="messages-section" class="admin-section" style="display:none;">
                 <h2>Messages</h2>
-                <div class="message-card">
-                    <p><strong>From:</strong> customer@email.com</p>
-                    <p>Do you have fresh vegetables today?</p>
+                <div id="messagesContainer">
                 </div>
-            </section>            
+            </section>
         </main>
     </div>
     <!-- Footer -->
