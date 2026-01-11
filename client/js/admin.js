@@ -28,6 +28,45 @@ document.addEventListener("DOMContentLoaded", () => {
     loadOrders();
     loadMessages();
     loadCustomers();
+
+    // Socket.io for real-time updates
+    const socket = io('http://localhost:3000');
+
+    socket.on('orderUpdated', (data) => {
+        console.log('Order updated:', data);
+        loadOrders();
+        loadDashboardStats();
+    });
+
+    socket.on('orderDeleted', (data) => {
+        console.log('Order deleted:', data);
+        loadOrders();
+        loadDashboardStats();
+    });
+
+    socket.on('newMessage', (message) => {
+        console.log('New message:', message);
+        loadMessages();
+        loadDashboardStats();
+    });
+
+    socket.on('productAdded', (product) => {
+        console.log('Product added:', product);
+        loadProducts();
+        loadDashboardStats();
+    });
+
+    socket.on('productUpdated', (product) => {
+        console.log('Product updated:', product);
+        loadProducts();
+        loadDashboardStats();
+    });
+
+    socket.on('productDeleted', (product) => {
+        console.log('Product deleted:', product);
+        loadProducts();
+        loadDashboardStats();
+    });
 });
 
 // Auto logout on refresh for admin
@@ -44,6 +83,7 @@ window.addEventListener("load", () => {
 // Logout function
 function logout() {
     localStorage.removeItem("loggedUser");
+    localStorage.removeItem("token");
     window.location.href = "index.html";
 }
 
@@ -292,9 +332,13 @@ function renderOrdersTable(orders) {
 }
 
 function updateOrderStatus(id, status) {
+    const token = localStorage.getItem("token");
     fetch(`http://localhost:3000/api/orders/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify({ status })
     })
     .then(res => res.json())
@@ -311,8 +355,12 @@ function updateOrderStatus(id, status) {
 function deleteOrder(id) {
     if (!confirm("Are you sure you want to delete this order?")) return;
 
+    const token = localStorage.getItem("token");
     fetch(`http://localhost:3000/api/orders/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
     })
     .then(res => res.json())
     .then(data => {
@@ -344,6 +392,7 @@ function renderMessages(messages) {
         card.className = "message-card";
         card.innerHTML = `
             <p><strong>From:</strong> ${msg.name} (${msg.email})</p>
+            <p><strong>Subject:</strong> ${msg.subject}</p>
             <p><strong>Date:</strong> ${new Date(msg.date).toLocaleDateString()}</p>
             <p>${msg.message}</p>
         `;

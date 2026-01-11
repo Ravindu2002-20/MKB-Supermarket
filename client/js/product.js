@@ -184,7 +184,25 @@ document.addEventListener("DOMContentLoaded", () => {
         fetchProducts('all', '', 1, '');
     });
 
-    // Auto-refresh products every 30 seconds for real-time updates
+    // Socket.io for real-time updates
+    const socket = io('http://localhost:3000');
+
+    socket.on('productAdded', (product) => {
+        console.log('Product added:', product);
+        refreshProducts();
+    });
+
+    socket.on('productUpdated', (product) => {
+        console.log('Product updated:', product);
+        refreshProducts();
+    });
+
+    socket.on('productDeleted', (product) => {
+        console.log('Product deleted:', product);
+        refreshProducts();
+    });
+
+    // Auto-refresh products every 30 seconds as fallback
     setInterval(() => {
         refreshProducts();
     }, 30000);

@@ -13,13 +13,16 @@ router.get("/messages", (req, res) => {
 
 // POST a new message (for contact us)
 router.post("/messages", (req, res) => {
-    const { name, email, message } = req.body;
+    const { name, email, subject, message } = req.body;
     if (!name || !email || !message) {
         return res.json({ success: false, message: "Fill all fields" });
     }
-    const sql = "INSERT INTO messages (name, email, message) VALUES (?, ?, ?)";
-    db.query(sql, [name, email, message], (err, results) => {
+    const sql = "INSERT INTO messages (name, email, subject, message) VALUES (?, ?, ?, ?)";
+    db.query(sql, [name, email, subject, message], (err, results) => {
         if (err) return res.json({ success: false, message: "DB error" });
+        // Emit real-time update
+        const io = req.app.get('io');
+        io.emit('newMessage', { id: results.insertId, name, email, subject, message, date: new Date() });
         res.json({ success: true, message: "Message sent successfully" });
     });
 });

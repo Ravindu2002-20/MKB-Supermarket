@@ -67,6 +67,9 @@ router.post("/products", (req, res) => {
     const sql = "INSERT INTO products (name, price, image, category) VALUES (?, ?, ?, ?)";
     db.query(sql, [name, price, image, category], (err, result) => {
         if (err) return res.json({ success: false, message: "DB error" });
+        // Emit real-time update
+        const io = req.app.get('io');
+        io.emit('productAdded', { id: result.insertId, name, price, image, category });
         res.json({ success: true, message: "Product added", id: result.insertId });
     });
 });
@@ -78,6 +81,9 @@ router.put("/products/:id", (req, res) => {
     const sql = "UPDATE products SET name = ?, price = ?, image = ?, category = ? WHERE id = ?";
     db.query(sql, [name, price, image, category, id], (err, result) => {
         if (err) return res.json({ success: false, message: "DB error" });
+        // Emit real-time update
+        const io = req.app.get('io');
+        io.emit('productUpdated', { id, name, price, image, category });
         res.json({ success: true, message: "Product updated" });
     });
 });
@@ -88,6 +94,9 @@ router.delete("/products/:id", (req, res) => {
     const sql = "DELETE FROM products WHERE id = ?";
     db.query(sql, [id], (err, result) => {
         if (err) return res.json({ success: false, message: "DB error" });
+        // Emit real-time update
+        const io = req.app.get('io');
+        io.emit('productDeleted', { id });
         res.json({ success: true, message: "Product deleted" });
     });
 });

@@ -222,19 +222,56 @@ function displayCategories(categories) {
 /* checkout */
 function checkout() {
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    const token = localStorage.getItem("token");
+
     if (cart.length === 0) {
         alert("Your cart is empty.");
         return;
     }
 
-    alert("Checkout successful.");
-    localStorage.removeItem("cart");
-    updateCartDisplay();
+    if (!user) {
+        alert("Please login to checkout.");
+        showLogin();
+        return;
+    }
+
+    // Simple checkout form (in real app, have a proper checkout page)
+    const orderType = prompt("Order type: pickup or cash_on_delivery");
+    const address = prompt("Delivery address:");
+
+    if (!orderType || !address) {
+        alert("Order cancelled.");
+        return;
+    }
+
+    const items = cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }));
+
+    fetch("http://localhost:3000/api/orders", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ order_type: orderType, address, items })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Order placed successfully!");
+            localStorage.removeItem("cart");
+            updateCartDisplay();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Checkout failed.");
+    });
 }
 
 /* login modal */
-const ADMIN_EMAIL = "admin@mkb.com";
-const ADMIN_PASSWORD = "Admin@123";
 const ADMIN_REDIRECT_URL = "admin.html";
 
 function showLogin() {
@@ -249,26 +286,14 @@ function closeLogin() {
 function handleLogin(event) {
     event.preventDefault();
 
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+
     const email = document.getElementById("username").value.trim();
     const password = document.getElementById("loginpassword").value.trim();
 
-    /* ADMIN LOGIN CHECK */
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-
-        const adminUser = {
-            name: "System Administrator",
-            email: ADMIN_EMAIL,
-            role: "admin"
-        };
-
-        localStorage.setItem("loggedUser", JSON.stringify(adminUser));
-
-        // Redirect to admin panel
-        window.location.href = ADMIN_REDIRECT_URL;
-        return;
-    }
-
-    /* NORMAL USER LOGIN */
     fetch("http://localhost:3000/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -276,31 +301,86 @@ function handleLogin(event) {
     })
     .then(res => res.json())
     .then(data => {
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
         if (data.success) {
             localStorage.setItem("loggedUser", JSON.stringify(data.user));
+            localStorage.setItem("token", data.token);
             updateLoginUI();
             closeLogin();
+            // Redirect admin to admin panel
+            if (data.user.role === 'admin') {
+                window.location.href = ADMIN_REDIRECT_URL;
+            }
         } else {
-            alert(data.message);
+            showErrorMessage("loginMessage", data.message);
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Backend connection failed");
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+        showErrorMessage("loginMessage", "Backend connection failed");
     });
 }
 
 function updateLoginUI() {
     const loginBtn = document.getElementById("loginBtn");
+    const userDropdown = document.getElementById("userDropdown");
+    const dropdownMenu = document.getElementById("dropdownMenu");
     const user = JSON.parse(localStorage.getItem("loggedUser"));
 
     if (user) {
-        loginBtn.innerHTML = `Logout (${user.name})`;
-        loginBtn.onclick = showLogoutConfirm;
+        loginBtn.innerHTML = `<i class="fas fa-user"></i><span class="desktop-only">${user.name}</span><i class="fas fa-chevron-down" style="margin-left: 4px;"></i>`;
+        loginBtn.onclick = toggleDropdown;
+        dropdownMenu.style.display = "none"; // Ensure hidden initially
     } else {
         loginBtn.innerHTML = `<i class="fas fa-user"></i><span class="desktop-only">Login</span>`;
         loginBtn.onclick = showLogin;
+        dropdownMenu.style.display = "none";
     }
+}
+
+function toggleDropdown() {
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const isVisible = dropdownMenu.style.display === "block";
+    dropdownMenu.style.display = isVisible ? "none" : "block";
+}
+
+// Close dropdown when clicking outside
+document.addEventListener("click", function(event) {
+    const userDropdown = document.getElementById("userDropdown");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    if (userDropdown && !userDropdown.contains(event.target)) {
+        dropdownMenu.style.display = "none";
+    }
+});
+
+function goToMyAccount() {
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    if (user) {
+        window.location.href = "my-account.html";
+    } else {
+        showLogin();
+    }
+}
+
+function handleMyAccountClick() {
+    goToMyAccount();
+}
+
+function showErrorMessage(elementId, message) {
+    const element = document.getElementById(elementId);
+    element.className = "error-message";
+    element.textContent = message;
+    setTimeout(() => element.textContent = "", 5000);
+}
+
+function showSuccessMessage(elementId, message) {
+    const element = document.getElementById(elementId);
+    element.className = "success-message";
+    element.textContent = message;
+    setTimeout(() => element.textContent = "", 5000);
 }
 
 function showLogoutConfirm() {
@@ -363,6 +443,7 @@ function showLogoutConfirm() {
 
 function logout() {
     localStorage.removeItem("loggedUser");
+    localStorage.removeItem("token");
     window.location.href = "index.html";
 }
 
@@ -387,6 +468,11 @@ function closeRegister() {
 function handleRegister(event) {
     event.preventDefault();
 
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+
     const data = {
         name: document.getElementById("name").value,
         email: document.getElementById("email").value,
@@ -403,23 +489,59 @@ function handleRegister(event) {
     })
     .then(response => response.json())
     .then(result => {
-        const msg = document.getElementById("registerMessage");
-        msg.style.color = result.success ? "green" : "red";
-        msg.innerText = result.message;
-        setTimeout(() => {
-            closeRegister();
-        }, 3000);
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+        if (result.success) {
+            showSuccessMessage("registerMessage", result.message);
+            localStorage.setItem("token", result.token);
+            // Auto login after register
+            localStorage.setItem("loggedUser", JSON.stringify({ id: result.userId, name: data.name, email: data.email, role: 'customer' }));
+            updateLoginUI();
+            setTimeout(() => {
+                closeRegister();
+            }, 3000);
+        } else {
+            showErrorMessage("registerMessage", result.message);
+        }
     })
     .catch(error => {
         console.error(error);
-        alert("Backend connection failed");
+        submitBtn.classList.remove('loading');
+        submitBtn.disabled = false;
+        showErrorMessage("registerMessage", "Backend connection failed");
     });
 }
 
 /* contact form */
 function submitContactForm(event) {
     event.preventDefault();
-    alert("Message sent successfully.");
+
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        message: formData.get('message')
+    };
+
+    fetch("http://localhost:3000/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+        if (result.success) {
+            alert("Message sent successfully.");
+            form.reset();
+        } else {
+            alert(result.message);
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Failed to send message.");
+    });
 }
 
 /* newsletter */
