@@ -5,7 +5,10 @@ let totalPages = 1;
 const productsGrid = document.getElementById("productsGrid");
 const pagination = document.getElementById("pagination");
 
+console.log("product.js loaded");
+
 function renderProducts(list) {
+    console.log("renderProducts called with list:", list);
     productsGrid.innerHTML = "";
 
     if (!list || list.length === 0) {
@@ -18,15 +21,34 @@ function renderProducts(list) {
         const card = document.createElement("div");
         card.className = "product-card";
 
+        const imgSrc = product.image ? product.image : 'assets/snacks.jpeg';
         card.innerHTML = `
-            <h3>${product.name}</h3>
-            <p class="price">Rs. ${Number(product.price).toFixed(2)}</p>
-            <button class="btn btn-primary" onclick="addToCart(${product.id}, '${product.name}', ${product.price})">
-                Add to Cart
-            </button>
+            <div class="product-image">
+                <img src="${imgSrc}" alt="${product.name}" />
+            </div>
+            <div class="product-info">
+                <h3 class="product-name">${product.name}</h3>
+                <div class="product-price">
+                    <span class="price-current">Rs. ${Number(product.price).toFixed(2)}</span>
+                </div>
+                <button class="btn btn-primary add-to-cart-btn" data-product-id="${product.id}">
+                    Add to Cart
+                </button>
+            </div>
         `;
 
         productsGrid.appendChild(card);
+    });
+
+    // Attach event listeners to add-to-cart buttons
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.productId);
+            const product = allProducts.find(p => p.id === id);
+            if (product) {
+                addToCart(product.id, product.name, product.price, product.image || '');
+            }
+        });
     });
 
     renderPagination();
@@ -86,14 +108,19 @@ function filterProducts() {
     const category = document.getElementById("categoryFilter").value;
     const sort = document.getElementById("sortFilter").value;
     const search = document.getElementById("productSearchInput").value.trim();
-    currentPage = 1; // Reset to first page when filtering
+    currentPage = 1;
     fetchProducts(category, sort, currentPage, search);
 }
 
 function fetchCategories() {
-    return fetch("http://localhost:3000/api/categories")
-        .then(res => res.json())
+    console.log("fetchCategories called");
+    return fetch(`${API_BASE}/api/categories`)
+        .then(res => {
+            console.log("fetchCategories response status:", res.status);
+            return res.json();
+        })
         .then(data => {
+            console.log("fetchCategories data:", data);
             if (data.success) {
                 allCategories = data.categories;
                 populateCategoryFilter();
@@ -123,7 +150,8 @@ function loadSampleCategories() {
 }
 
 function fetchProducts(category = 'all', sort = '', page = 1, search = '') {
-    let url = "http://localhost:3000/api/products";
+    console.log("fetchProducts called with:", { category, sort, page, search });
+    let url = `${API_BASE}/api/products`;
     const params = new URLSearchParams();
     if (category !== 'all') params.append('category', category);
     if (sort) params.append('sort', sort);
@@ -131,10 +159,15 @@ function fetchProducts(category = 'all', sort = '', page = 1, search = '') {
     params.append('page', page);
     params.append('limit', 12);
     if (params.toString()) url += '?' + params.toString();
+    console.log("fetchProducts url:", url);
 
     fetch(url)
-        .then(res => res.json())
+        .then(res => {
+            console.log("fetchProducts response status:", res.status);
+            return res.json();
+        })
         .then(data => {
+            console.log("fetchProducts data:", data);
             if (data.success) {
                 allProducts = data.products;
                 totalPages = data.totalPages;
@@ -179,13 +212,39 @@ function applyUrlFilters() {
     }
 }
 
+function addToCart(id, name, price, image = '') {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const existingItem = cart.find(item => item.id === id);
+
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        cart.push({ id, name, price, image, quantity: 1 });
+    }
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartBadge();
+    alert('Product added to cart!');
+}
+
+function updateCartBadge() {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const badge = document.getElementById('cartBadge');
+    if (badge) {
+        badge.textContent = totalItems;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    console.log("DOMContentLoaded fired for products page");
+    updateCartBadge();
     fetchCategories().then(() => {
         fetchProducts('all', '', 1, '');
     });
 
     // Socket.io for real-time updates
-    const socket = io('http://localhost:3000');
+    const socket = io(window.location.origin);
 
     socket.on('productAdded', (product) => {
         console.log('Product added:', product);

@@ -1,6 +1,72 @@
 const express = require('express');
 const db = require('../db');
 const router = express.Router();
+const jwt = require('jsonwebtoken');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+
+// Middleware
+function authenticateToken(req, res, next) {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    if (!token) return res.status(401).json({ success: false, message: 'Access token required' });
+    jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
+        if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
+        req.user = user;
+        next();
+    });
+}
+function requireAdmin(req, res, next) {
+    if (req.user?.role !== 'admin') return res.status(403).json({ success: false, message: 'Admin access required' });
+    next();
+}
+
+function slugify(name) {
+    return String(name || '')
+        .toLowerCase()
+        .replace(/&/g, 'and')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+}
+
+const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_SIZE },
+    fileFilter: (req, file, cb) => {
+        if (!allowedMimes.includes(file.mimetype)) {
+            return cb(new Error('Only JPEG, PNG, or WEBP images are allowed'));
+        }
+        cb(null, true);
+    }
+});
+
+async function resolveCategorySlug(categoryId) {
+    return new Promise((resolve, reject) => {
+        db.query('SELECT name FROM categories WHERE id = ?', [categoryId], (err, rows) => {
+            if (err) return reject(err);
+            if (!rows || rows.length === 0) return resolve('uncategorized');
+            resolve(slugify(rows[0].name));
+        });
+    });
+}
+
+function ensureDirSync(dir) {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+function writeImageBuffer(buffer, destDir, baseName, originalName) {
+    const ext = path.extname(originalName || '').toLowerCase() || '.jpg';
+    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const filename = `${slugify(baseName)}-${unique}${ext}`;
+    ensureDirSync(destDir);
+    const absPath = path.join(destDir, filename);
+    fs.writeFileSync(absPath, buffer);
+    return filename;
+}
 
 // GET PRODUCTS
 router.get("/products", (req, res) => {
@@ -33,6 +99,9 @@ router.get("/products", (req, res) => {
         else if (sort === 'price_desc') orderBy = "price DESC";
         else if (sort === 'name') orderBy = "name ASC";
         else if (sort === 'name_desc') orderBy = "name DESC";
+        else if (sort === 'newest') orderBy = "id DESC";
+        else if (sort === 'oldest') orderBy = "id ASC";
+        else if (sort === 'category') orderBy = "category ASC";
         sql += ` ORDER BY ${orderBy}`;
     }
 
@@ -41,12 +110,12 @@ router.get("/products", (req, res) => {
     params.push(parseInt(limit), offset);
 
     db.query(countSql, countParams, (err, countResults) => {
-        if (err) return res.json({ success: false, message: "DB error" });
-        const total = countResults[0].total;
+        if (err) return res.json({ success: false, message: "Failed to count products" });
+        const total = countResults ? countResults.total : 0;
         const totalPages = Math.ceil(total / limit);
 
         db.query(sql, params, (err, results) => {
-            if (err) return res.json({ success: false, message: "DB error" });
+            if (err) return res.json({ success: false, message: "Failed to retrieve products" });
             res.json({ success: true, products: results, total, totalPages, currentPage: parseInt(page) });
         });
     });
@@ -56,45 +125,82 @@ router.get("/products", (req, res) => {
 router.get("/categories", (req, res) => {
     const sql = "SELECT * FROM categories";
     db.query(sql, (err, results) => {
-        if (err) return res.json({ success: false, message: "DB error" });
+        if (err) return res.json({ success: false, message: "Failed to retrieve categories" });
         res.json({ success: true, categories: results });
     });
 });
 
-// ADD PRODUCT
-router.post("/products", (req, res) => {
-    const { name, price, image, category } = req.body;
-    const sql = "INSERT INTO products (name, price, image, category) VALUES (?, ?, ?, ?)";
-    db.query(sql, [name, price, image, category], (err, result) => {
-        if (err) return res.json({ success: false, message: "DB error" });
-        // Emit real-time update
-        const io = req.app.get('io');
-        io.emit('productAdded', { id: result.insertId, name, price, image, category });
-        res.json({ success: true, message: "Product added", id: result.insertId });
-    });
+// ADD PRODUCT (admin, multipart)
+router.post("/products", authenticateToken, requireAdmin, upload.single('image'), async (req, res) => {
+    try {
+        const { name, price, category, description = '', stock = 0, status = 'active', sku = '' } = req.body;
+        if (!name || !price || !category) {
+            return res.json({ success: false, message: 'Fill required fields' });
+        }
+        let imagePath = '';
+        if (req.file) {
+            const slug = await resolveCategorySlug(category);
+            const destDir = path.join(__dirname, '..', '..', 'client', 'assets', 'products', slug);
+            const filename = writeImageBuffer(req.file.buffer, destDir, name, req.file.originalname);
+            imagePath = `/assets/products/${slug}/${filename}`.replace(/\\/g, '/');
+        }
+        const sql = "INSERT INTO products (name, price, image, category, description, stock, status, sku) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        db.query(sql, [name, price, imagePath, category, description, Number(stock), status, sku], (err, result) => {
+            if (err) return res.json({ success: false, message: 'Failed to add product' });
+            const io = req.app.get('io');
+            io.emit('productAdded', { id: result.insertId, name, price, image: imagePath, category, description, stock, status, sku });
+            res.json({ success: true, message: 'Product added', id: result.insertId });
+        });
+    } catch (e) {
+        console.error(e);
+        res.status(400).json({ success: false, message: e.message || 'Upload failed' });
+    }
 });
 
-// UPDATE PRODUCT
-router.put("/products/:id", (req, res) => {
-    const { id } = req.params;
-    const { name, price, image, category } = req.body;
-    const sql = "UPDATE products SET name = ?, price = ?, image = ?, category = ? WHERE id = ?";
-    db.query(sql, [name, price, image, category, id], (err, result) => {
-        if (err) return res.json({ success: false, message: "DB error" });
-        // Emit real-time update
-        const io = req.app.get('io');
-        io.emit('productUpdated', { id, name, price, image, category });
-        res.json({ success: true, message: "Product updated" });
-    });
+// UPDATE PRODUCT (admin, multipart optional)
+router.put("/products/:id", authenticateToken, requireAdmin, upload.single('image'), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { name, price, category, description = '', stock = 0, status = 'active', sku = '' } = req.body;
+        if (!name || !price || !category) {
+            return res.json({ success: false, message: 'Fill required fields' });
+        }
+
+        let imagePath = null;
+        if (req.file) {
+            const slug = await resolveCategorySlug(category);
+            const destDir = path.join(__dirname, '..', '..', 'client', 'assets', 'products', slug);
+            const filename = writeImageBuffer(req.file.buffer, destDir, name, req.file.originalname);
+            imagePath = `/assets/products/${slug}/${filename}`.replace(/\\/g, '/');
+        }
+
+        let sql;
+        let params;
+        if (imagePath) {
+            sql = "UPDATE products SET name = ?, price = ?, image = ?, category = ?, description = ?, stock = ?, status = ?, sku = ? WHERE id = ?";
+            params = [name, price, imagePath, category, description, Number(stock), status, sku, id];
+        } else {
+            sql = "UPDATE products SET name = ?, price = ?, category = ?, description = ?, stock = ?, status = ?, sku = ? WHERE id = ?";
+            params = [name, price, category, description, Number(stock), status, sku, id];
+        }
+        db.query(sql, params, (err) => {
+            if (err) return res.json({ success: false, message: 'Failed to update product' });
+            const io = req.app.get('io');
+            io.emit('productUpdated', { id, name, price, image: imagePath, category, description, stock, status, sku });
+            res.json({ success: true, message: 'Product updated' });
+        });
+    } catch (e) {
+        console.error(e);
+        res.status(400).json({ success: false, message: e.message || 'Update failed' });
+    }
 });
 
-// DELETE PRODUCT
-router.delete("/products/:id", (req, res) => {
+// DELETE PRODUCT (admin)
+router.delete("/products/:id", authenticateToken, requireAdmin, (req, res) => {
     const { id } = req.params;
     const sql = "DELETE FROM products WHERE id = ?";
     db.query(sql, [id], (err, result) => {
-        if (err) return res.json({ success: false, message: "DB error" });
-        // Emit real-time update
+        if (err) return res.json({ success: false, message: "Failed to delete product" });
         const io = req.app.get('io');
         io.emit('productDeleted', { id });
         res.json({ success: true, message: "Product deleted" });

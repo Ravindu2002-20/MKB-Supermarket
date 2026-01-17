@@ -1,8 +1,13 @@
 /* init */
 document.addEventListener("DOMContentLoaded", function () {
-    showSection("home");
+    if (window.location.pathname === "/index.html") {
+        showSection("home");
+    }
     loadCategories();
 });
+
+// API base for all requests (handles dynamic port)
+const API_BASE = window.API_BASE || window.location.origin;
 
 /* section switching */
 function showSection(sectionId) {
@@ -13,38 +18,27 @@ function showSection(sectionId) {
     window.scrollTo(0, 0);
 }
 
-/* reload */
-window.addEventListener("load", () => {
-    const navigation = performance.getEntriesByType("navigation")[0];
-    const user = JSON.parse(localStorage.getItem("loggedUser"));
+// Safe handling on load/refresh without forced redirects
+// Supports post-login redirect and hash scrolling
 
-    if (navigation && navigation.type === "reload") {
-
-        /* ADMIN LOGOUT ON REFRESH */
-        if (user && user.role === "admin") {
-            localStorage.removeItem("loggedUser");
-            window.location.href = "index.html";
-            return;
-        }
-
-        /* NORMAL USERS */
+document.addEventListener("DOMContentLoaded", () => {
+    const redirect = localStorage.getItem('postLoginRedirect');
+    if (redirect) {
+        localStorage.removeItem('postLoginRedirect');
+        window.location.hash = redirect;
+    } else {
         const hash = window.location.hash;
-
         if (hash) {
             const target = document.querySelector(hash);
-            if (target) {
-                target.scrollIntoView({ behavior: "smooth" });
-            }
-        } else {
-            window.location.href = "index.html";
+            if (target) target.scrollIntoView({ behavior: "smooth" });
         }
     }
 });
 
 /* mobile menu */
 function toggleMobileMenu() {
-    const menu = document.querySelector(".nav-links");
-    menu.classList.toggle("active");
+    const menu = document.querySelector(".nav-menu");
+    if (menu) menu.classList.toggle("active");
 }
 
 /* search */
@@ -185,7 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* load categories */
 function loadCategories() {
-    fetch("http://localhost:3000/api/categories")
+    fetch(`${API_BASE}/api/categories`)
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -247,7 +241,7 @@ function checkout() {
 
     const items = cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }));
 
-    fetch("http://localhost:3000/api/orders", {
+    fetch(`${API_BASE}/api/orders`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -294,7 +288,7 @@ function handleLogin(event) {
     const email = document.getElementById("username").value.trim();
     const password = document.getElementById("loginpassword").value.trim();
 
-    fetch("http://localhost:3000/api/login", {
+    fetch(`${API_BASE}/api/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -308,6 +302,13 @@ function handleLogin(event) {
             localStorage.setItem("token", data.token);
             updateLoginUI();
             closeLogin();
+            // Post-login redirect (e.g., to contact section)
+            const redirect = localStorage.getItem('postLoginRedirect');
+            if (redirect) {
+                localStorage.removeItem('postLoginRedirect');
+                window.location.hash = redirect;
+                return;
+            }
             // Redirect admin to admin panel
             if (data.user.role === 'admin') {
                 window.location.href = ADMIN_REDIRECT_URL;
@@ -480,7 +481,7 @@ function handleRegister(event) {
         password: document.getElementById("registerPassword").value
     };
 
-    fetch("http://localhost:3000/api/register", {
+    fetch(`${API_BASE}/api/register`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -516,17 +517,26 @@ function handleRegister(event) {
 function submitContactForm(event) {
     event.preventDefault();
 
+    const token = localStorage.getItem('token');
+    if (!token) {
+        localStorage.setItem('postLoginRedirect', '#contact');
+        showLogin();
+        return;
+    }
+
     const form = event.target;
     const formData = new FormData(form);
     const data = {
-        name: formData.get('name'),
-        email: formData.get('email'),
+        subject: formData.get('subject'),
         message: formData.get('message')
     };
 
-    fetch("http://localhost:3000/api/messages", {
+    fetch(`${API_BASE}/api/messages`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify(data)
     })
     .then(res => res.json())

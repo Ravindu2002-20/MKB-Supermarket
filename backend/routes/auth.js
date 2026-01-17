@@ -18,10 +18,10 @@ router.post("/register", async (req, res) => {
         const sql = "INSERT INTO users (name, email, phone, password) VALUES (?, ?, ?, ?)";
         db.query(sql, [name, email, phone, hashedPassword], (err, results) => {
             if (err) {
-                if (err.code === "ER_DUP_ENTRY") {
+                if (err.code === "SQLITE_CONSTRAINT_UNIQUE" || err.message.includes("UNIQUE constraint failed")) {
                     return res.json({ success: false, message: "Email already exists" });
                 }
-                return res.json({ success: false, message: "DB error" });
+                return res.json({ success: false, message: "Registration failed due to database error" });
             }
             const token = jwt.sign({ id: results.insertId, email, role: 'customer' }, JWT_SECRET, { expiresIn: '24h' });
             res.json({ success: true, message: "Registration successful", userId: results.insertId, token });
@@ -38,7 +38,7 @@ router.post("/login", (req, res) => {
 
     const sql = "SELECT id, name, email, phone, password, role FROM users WHERE email = ?";
     db.query(sql, [email], async (err, results) => {
-        if (err) return res.json({ success: false, message: "DB error" });
+        if (err) return res.json({ success: false, message: "Login failed due to database error" });
 
         if (results.length > 0) {
             const user = results[0];

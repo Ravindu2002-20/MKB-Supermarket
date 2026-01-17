@@ -69,22 +69,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
-// Auto logout on refresh for admin
-window.addEventListener("load", () => {
-    const navigation = performance.getEntriesByType("navigation")[0];
-    const user = JSON.parse(localStorage.getItem("loggedUser"));
-
-    if (navigation && navigation.type === "reload" && user && user.role === "admin") {
-        localStorage.removeItem("loggedUser");
-        window.location.href = "index.html";
-    }
-});
+// Removed auto-logout on refresh for admin users
 
 // Logout function
 function logout() {
-    localStorage.removeItem("loggedUser");
-    localStorage.removeItem("token");
-    window.location.href = "index.html";
+    console.log("Logout function called");
+    try {
+        console.log("Removing loggedUser and token from localStorage");
+        localStorage.removeItem("loggedUser");
+        localStorage.removeItem("token");
+        console.log("Redirecting to index.html");
+        window.location.href = "index.html";
+    } catch (error) {
+        console.error("Error during logout:", error);
+    }
 }
 
 function loadCategories() {
@@ -180,20 +178,39 @@ function renderPagination() {
 }
 
 function addProduct() {
-    const name = document.querySelector("input[type='text']").value;
-    const price = document.querySelector("input[type='number']").value;
-    const image = document.querySelector("input[type='file']").value || "assets/placeholder.jpg";
+    const token = localStorage.getItem("token");
+    const form = document.querySelector(".admin-form");
+    const name = form.querySelector("input[type='text']").value;
+    const price = form.querySelector("input[type='number']").value;
+    const imageInput = form.querySelector("input[type='file']");
     const category = document.getElementById("productCategory").value;
+    // optional extended fields if present
+    const descriptionEl = form.querySelector("textarea[name='description']");
+    const stockEl = form.querySelector("input[name='stock']");
+    const statusEl = form.querySelector("select[name='status']");
+    const skuEl = form.querySelector("input[name='sku']");
 
     if (!name || !price || !category) {
         alert("Please fill all fields");
         return;
     }
 
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('price', price);
+    fd.append('category', category);
+    if (descriptionEl) fd.append('description', descriptionEl.value || '');
+    if (stockEl) fd.append('stock', stockEl.value || 0);
+    if (statusEl) fd.append('status', statusEl.value || 'active');
+    if (skuEl) fd.append('sku', skuEl.value || '');
+    if (imageInput && imageInput.files && imageInput.files[0]) {
+        fd.append('image', imageInput.files[0]);
+    }
+
     fetch("http://localhost:3000/api/products", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, price, image, category })
+        headers: { "Authorization": `Bearer ${token}` },
+        body: fd
     })
     .then(res => res.json())
     .then(data => {
@@ -202,9 +219,10 @@ function addProduct() {
             loadDashboardStats();
             clearForm();
         } else {
-            alert("Error adding product");
+            alert(data.message || "Error adding product");
         }
-    });
+    })
+    .catch(() => alert("Error adding product"));
 }
 
 function editProduct(id) {
@@ -222,20 +240,38 @@ function editProduct(id) {
 }
 
 function updateProduct() {
-    const name = document.querySelector("input[type='text']").value;
-    const price = document.querySelector("input[type='number']").value;
-    const image = document.querySelector("input[type='file']").value || "assets/placeholder.jpg";
+    const token = localStorage.getItem("token");
+    const form = document.querySelector(".admin-form");
+    const name = form.querySelector("input[type='text']").value;
+    const price = form.querySelector("input[type='number']").value;
+    const imageInput = form.querySelector("input[type='file']");
     const category = document.getElementById("productCategory").value;
+    const descriptionEl = form.querySelector("textarea[name='description']");
+    const stockEl = form.querySelector("input[name='stock']");
+    const statusEl = form.querySelector("select[name='status']");
+    const skuEl = form.querySelector("input[name='sku']");
 
     if (!name || !price || !category) {
         alert("Please fill all fields");
         return;
     }
 
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('price', price);
+    fd.append('category', category);
+    if (descriptionEl) fd.append('description', descriptionEl.value || '');
+    if (stockEl) fd.append('stock', stockEl.value || 0);
+    if (statusEl) fd.append('status', statusEl.value || 'active');
+    if (skuEl) fd.append('sku', skuEl.value || '');
+    if (imageInput && imageInput.files && imageInput.files[0]) {
+        fd.append('image', imageInput.files[0]);
+    }
+
     fetch(`http://localhost:3000/api/products/${editingProductId}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, price, image, category })
+        headers: { "Authorization": `Bearer ${token}` },
+        body: fd
     })
     .then(res => res.json())
     .then(data => {
@@ -244,16 +280,19 @@ function updateProduct() {
             loadDashboardStats();
             cancelEdit();
         } else {
-            alert("Error updating product");
+            alert(data.message || "Error updating product");
         }
-    });
+    })
+    .catch(() => alert("Error updating product"));
 }
 
 function deleteProduct(id) {
     if (!confirm("Are you sure you want to delete this product?")) return;
+    const token = localStorage.getItem("token");
 
     fetch(`http://localhost:3000/api/products/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
     })
     .then(res => res.json())
     .then(data => {
@@ -261,9 +300,10 @@ function deleteProduct(id) {
             loadProducts(currentPage);
             loadDashboardStats();
         } else {
-            alert("Error deleting product");
+            alert(data.message || "Error deleting product");
         }
-    });
+    })
+    .catch(() => alert("Error deleting product"));
 }
 
 function cancelEdit() {
@@ -298,7 +338,10 @@ function showSection(sectionName) {
 
 // Load orders
 function loadOrders() {
-    fetch("http://localhost:3000/api/orders")
+    const token = localStorage.getItem("token");
+    fetch("http://localhost:3000/api/orders", {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -312,11 +355,13 @@ function renderOrdersTable(orders) {
     tbody.innerHTML = "";
     orders.forEach(order => {
         const row = document.createElement("tr");
-        let actions = '<button class="btn btn-danger btn-sm" onclick="deleteOrder(' + order.id + ')">Delete</button>';
+        let actions = '';
         if (order.status === 'pending') {
-            actions = '<button class="btn btn-primary btn-sm" onclick="updateOrderStatus(' + order.id + ', \'ready\')">Mark Ready</button> ' + actions;
+            actions += '<button class="btn btn-primary btn-sm" onclick="updateOrderStatus(' + order.id + ', \'ready\')">Mark Ready</button> ';
         } else if (order.status === 'ready') {
-            actions = '<button class="btn btn-success btn-sm" onclick="updateOrderStatus(' + order.id + ', \'sent\')">Mark Sent</button> ' + actions;
+            actions += '<button class="btn btn-success btn-sm" onclick="updateOrderStatus(' + order.id + ', \'done\')">Mark Done</button> ';
+        } else if (order.status === 'done') {
+            actions += '<button class="btn btn-danger btn-sm" onclick="removeOrder(' + order.id + ')">Remove</button> ';
         }
         row.innerHTML = `
             <td>${order.id}</td>
@@ -352,8 +397,8 @@ function updateOrderStatus(id, status) {
     });
 }
 
-function deleteOrder(id) {
-    if (!confirm("Are you sure you want to delete this order?")) return;
+function removeOrder(id) {
+    if (!confirm("Are you sure you want to remove this completed order?")) return;
 
     const token = localStorage.getItem("token");
     fetch(`http://localhost:3000/api/orders/${id}`, {
@@ -368,14 +413,17 @@ function deleteOrder(id) {
             loadOrders();
             loadDashboardStats();
         } else {
-            alert("Error deleting order");
+            alert("Error removing order");
         }
     });
 }
 
 // Load messages
 function loadMessages() {
-    fetch("http://localhost:3000/api/messages")
+    const token = localStorage.getItem("token");
+    fetch("http://localhost:3000/api/messages", {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -389,20 +437,66 @@ function renderMessages(messages) {
     container.innerHTML = "";
     messages.forEach(msg => {
         const card = document.createElement("div");
-        card.className = "message-card";
+        card.className = "message-card" + (msg.status === 'unread' ? ' unread' : '');
+        const statusText = msg.status === 'unread' ? 'Mark as Read' : 'Mark as Unread';
+        const statusAction = msg.status === 'unread' ? 'read' : 'unread';
         card.innerHTML = `
             <p><strong>From:</strong> ${msg.name} (${msg.email})</p>
             <p><strong>Subject:</strong> ${msg.subject}</p>
             <p><strong>Date:</strong> ${new Date(msg.date).toLocaleDateString()}</p>
             <p>${msg.message}</p>
+            <div class="message-actions">
+                <button class="btn btn-secondary btn-sm" onclick="updateMessageStatus(${msg.id}, '${statusAction}')">${statusText}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteMessage(${msg.id})">Delete</button>
+            </div>
         `;
         container.appendChild(card);
     });
 }
 
+function updateMessageStatus(id, status) {
+    const token = localStorage.getItem("token");
+    fetch(`http://localhost:3000/api/messages/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify({ status })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            loadMessages();
+            loadDashboardStats();
+        } else {
+            alert("Error updating message status");
+        }
+    });
+}
+
+function deleteMessage(id) {
+    if (!confirm("Are you sure you want to delete this message?")) return;
+    const token = localStorage.getItem("token");
+
+    fetch(`http://localhost:3000/api/messages/${id}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            loadMessages();
+            loadDashboardStats();
+        } else {
+            alert("Error deleting message");
+        }
+    });
+}
+
 // Load customers
 function loadCustomers() {
-    fetch("http://localhost:3000/api/customers")
+    const token = localStorage.getItem("token");
+    fetch("http://localhost:3000/api/customers", {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -421,14 +515,40 @@ function renderCustomersTable(customers) {
             <td>${customer.name}</td>
             <td>${customer.email}</td>
             <td>${customer.phone}</td>
+            <td>
+                <button class="btn btn-danger btn-sm" onclick="deleteCustomer(${customer.id})">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </td>
         `;
         tbody.appendChild(row);
     });
 }
 
+function deleteCustomer(id) {
+    if (!confirm("Are you sure you want to delete this customer?")) return;
+
+    const token = localStorage.getItem("token");
+    fetch(`http://localhost:3000/api/customers/${id}`, {
+        method: "DELETE",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            loadCustomers();
+            loadDashboardStats();
+        } else {
+            alert("Error deleting customer: " + data.message);
+        }
+    });
+}
+
 // Load dashboard statistics
 function loadDashboardStats() {
-    // Load total products
+    // Load total products (public)
     fetch("http://localhost:3000/api/products?limit=1")
         .then(res => res.json())
         .then(data => {
@@ -437,8 +557,12 @@ function loadDashboardStats() {
             }
         });
 
-    // Load total orders
-    fetch("http://localhost:3000/api/orders")
+    const token = localStorage.getItem("token");
+
+    // Load total orders (admin)
+    fetch("http://localhost:3000/api/orders", {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -446,8 +570,10 @@ function loadDashboardStats() {
             }
         });
 
-    // Load total customers
-    fetch("http://localhost:3000/api/customers")
+    // Load total customers (admin)
+    fetch("http://localhost:3000/api/customers", {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -455,8 +581,10 @@ function loadDashboardStats() {
             }
         });
 
-    // Load total messages
-    fetch("http://localhost:3000/api/messages")
+    // Load total messages (admin)
+    fetch("http://localhost:3000/api/messages", {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
         .then(res => res.json())
         .then(data => {
             if (data.success) {

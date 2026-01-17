@@ -1,3 +1,5 @@
+const API_BASE = window.API_BASE || window.location.origin;
+
 document.addEventListener("DOMContentLoaded", function () {
     const user = JSON.parse(localStorage.getItem("loggedUser"));
     if (!user) {
@@ -47,7 +49,7 @@ function showService(serviceId) {
 
 function loadProfile() {
     const token = localStorage.getItem("token");
-    fetch("http://localhost:3000/api/customers/me", {
+    fetch(`${API_BASE}/api/customers/me`, {
         headers: {
             "Authorization": `Bearer ${token}`
         }
@@ -87,7 +89,7 @@ function updateProfile(event) {
         email: document.getElementById("profileEmail").value,
         phone: document.getElementById("profilePhone").value
     };
-    fetch("http://localhost:3000/api/customers/me", {
+    fetch(`${API_BASE}/api/customers/me`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -160,7 +162,7 @@ function showSuccessMessage(elementId, message) {
 
 function loadOrders() {
     const token = localStorage.getItem("token");
-    fetch("http://localhost:3000/api/orders/me", {
+    fetch(`${API_BASE}/api/orders/me`, {
         headers: {
             "Authorization": `Bearer ${token}`
         }
@@ -205,16 +207,16 @@ function displayOrders(orders) {
                 ${itemsHtml}
                 <p><strong>Total: Rs. ${total}</strong></p>
             </div>
-            ${order.status !== 'ready' ? `<button class="btn btn-danger" onclick="deleteOrder(${order.id})">Delete Order</button>` : ''}
+            ${order.status !== 'ready' ? `<button class="btn btn-danger" onclick="cancelOrder(${order.id})">Cancel Order</button>` : ''}
         `;
         container.appendChild(orderDiv);
     });
 }
 
-function deleteOrder(id) {
-    if (!confirm("Are you sure you want to delete this order?")) return;
+function cancelOrder(id) {
+    if (!confirm("Are you sure you want to cancel this order?")) return;
     const token = localStorage.getItem("token");
-    fetch(`http://localhost:3000/api/orders/${id}`, {
+    fetch(`${API_BASE}/api/orders/${id}/cancel`, {
         method: "DELETE",
         headers: {
             "Authorization": `Bearer ${token}`
@@ -229,7 +231,7 @@ function deleteOrder(id) {
     })
     .catch(err => {
         console.error(err);
-        alert("Failed to delete order");
+        alert("Failed to cancel order");
     });
 }
 

@@ -1,104 +1,111 @@
-const mysql = require("mysql2");
+const sqlite3 = require("sqlite3").verbose();
 const bcrypt = require("bcrypt");
+require('dotenv').config();
 
-const db = mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: "Ravindu@20"
+const dbPath = process.env.DB_PATH || './mkb_supermarket.db';
+const db = new sqlite3.Database(dbPath, (err) => {
+    if (err) {
+        console.error('Database connection failed:', err);
+        process.exit(1);
+    }
+    console.log('Connected to SQLite database');
 });
 
-// Create database if not exists
-db.connect(err => {
-    if (err) throw err;
+// Enable foreign keys
+db.run("PRAGMA foreign_keys = ON");
 
-    db.query("CREATE DATABASE IF NOT EXISTS mkb_supermarket", err => {
-        if (err) throw err;
+// Create tables
+const queries = [
+    `CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        phone TEXT,
+        password TEXT NOT NULL,
+        role TEXT DEFAULT 'customer',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        image TEXT,
+        description TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS products (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        description TEXT,
+        price REAL NOT NULL DEFAULT 0.00,
+        image TEXT,
+        category INTEGER,
+        stock INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'active',
+        sku TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (category) REFERENCES categories(id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS orders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER,
+        order_type TEXT,
+        address TEXT,
+        street TEXT,
+        city TEXT,
+        postal_code TEXT,
+        date DATETIME DEFAULT CURRENT_TIMESTAMP,
+        status TEXT DEFAULT 'pending',
+        total_price REAL,
+        payment_method TEXT,
+        contact_phone TEXT,
+        FOREIGN KEY (customer_id) REFERENCES users(id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS order_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER,
+        product_id INTEGER,
+        quantity INTEGER,
+        price REAL,
+        FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+        FOREIGN KEY (product_id) REFERENCES products(id)
+    )`,
+    `CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        customer_id INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        message TEXT NOT NULL,
+        status TEXT DEFAULT 'unread',
+        date DATETIME DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE
+    )`
+];
 
-        db.query("USE mkb_supermarket", err => {
-            if (err) throw err;
-
-            // Create tables
-            const queries = [
-                `CREATE TABLE IF NOT EXISTS users (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(100),
-                    email VARCHAR(100) UNIQUE,
-                    phone VARCHAR(15),
-                    password VARCHAR(255),
-                    role VARCHAR(50) DEFAULT 'customer'
-                )`,
-                `CREATE TABLE IF NOT EXISTS categories (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(100),
-                    image VARCHAR(255),
-                    description TEXT
-                )`,
-                `CREATE TABLE IF NOT EXISTS products (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(100),
-                    price DECIMAL(10,2),
-                    image VARCHAR(255),
-                    category INT,
-                    FOREIGN KEY (category) REFERENCES categories(id)
-                )`,
-                `CREATE TABLE IF NOT EXISTS orders (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    customer_id INT,
-                    order_type VARCHAR(50),
-                    address TEXT,
-                    date DATETIME DEFAULT CURRENT_TIMESTAMP,
-                    status VARCHAR(50) DEFAULT 'pending',
-                    FOREIGN KEY (customer_id) REFERENCES users(id)
-                )`,
-                `CREATE TABLE IF NOT EXISTS order_items (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    order_id INT,
-                    product_id INT,
-                    quantity INT,
-                    price DECIMAL(10,2),
-                    FOREIGN KEY (order_id) REFERENCES orders(id),
-                    FOREIGN KEY (product_id) REFERENCES products(id)
-                )`,
-                `CREATE TABLE IF NOT EXISTS messages (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(100),
-                    email VARCHAR(100),
-                    subject VARCHAR(255),
-                    message TEXT,
-                    date DATETIME DEFAULT CURRENT_TIMESTAMP
-                )`
-            ];
-
-            let completed = 0;
-            queries.forEach(query => {
-                db.query(query, err => {
-                    if (err) throw err;
-                    completed++;
-                    if (completed === queries.length) {
-                        insertSampleData();
-                    }
-                });
-            });
-        });
+let completed = 0;
+queries.forEach(query => {
+    db.run(query, err => {
+        if (err) {
+            console.error('Failed to create table:', err);
+            process.exit(1);
+        }
+        completed++;
+        if (completed === queries.length) {
+            insertSampleData();
+        }
     });
 });
 
 async function insertSampleData() {
-    // Alter users table to add role column
-    const alterUsers = "ALTER TABLE users ADD COLUMN role VARCHAR(50) DEFAULT 'customer'";
-    db.query(alterUsers, (err) => {
-        if (err && !err.message.includes("Duplicate column name")) {
-            console.log("Error altering users table:", err);
-        } else {
-            console.log("Users table altered successfully");
-        }
-    });
-
     // Insert sample categories
     const checkCategories = "SELECT COUNT(*) AS count FROM categories";
-    db.query(checkCategories, (err, results) => {
-        if (err) throw err;
-        if (results[0].count === 0) {
+    db.get(checkCategories, (err, row) => {
+        if (err) {
+            console.error('Failed to check categories:', err);
+            return;
+        }
+        if (row.count === 0) {
             const sampleCategories = [
                 ['Fruits & Vegetables', 'assets/fruits-veg.jpeg', 'Fresh fruits and vegetables'],
                 ['Dairy', 'assets/dairy.jpeg', 'Milk, cheese, yogurt and more'],
@@ -109,53 +116,42 @@ async function insertSampleData() {
                 ['Household', 'assets/household.jpeg', 'Cleaning and household items'],
                 ['Personal Care', 'assets/personal-care.jpeg', 'Health and beauty products']
             ];
-            const insertQuery = "INSERT INTO categories (name, image, description) VALUES ?";
-            db.query(insertQuery, [sampleCategories], (err) => {
-                if (err) throw err;
-                console.log("Sample categories inserted");
-
-                // Insert sample products
-                const sampleProducts = [
-                    ['Rice 5kg', 1200.00, '', 4],
-                    ['Apple 1kg', 450.00, '', 1],
-                    ['Carrot 500g', 150.00, '', 1],
-                    ['Milk 1L', 250.00, '', 2]
-                ];
-                const insertProducts = "INSERT INTO products (name, price, image, category) VALUES ?";
-                db.query(insertProducts, [sampleProducts], (err) => {
-                    if (err) throw err;
-                    console.log("Sample products inserted");
+            const insertQuery = "INSERT INTO categories (name, image, description) VALUES (?, ?, ?)";
+            sampleCategories.forEach(category => {
+                db.run(insertQuery, category, (err) => {
+                    if (err) {
+                        console.error('Failed to insert sample category:', err);
+                        return;
+                    }
                 });
             });
-        }
-    });
+            console.log("Sample categories inserted");
 
-    // Insert sample orders (after admin user)
-    // Will be handled after admin insert
-
-    // Insert sample messages
-    const checkMessages = "SELECT COUNT(*) AS count FROM messages";
-    db.query(checkMessages, (err, results) => {
-        if (err) throw err;
-        if (results[0].count === 0) {
-            const sampleMessages = [
-                ['Alice Brown', 'alice@email.com', 'Inquiry', 'Do you have fresh vegetables available today?', '2024-01-15 08:00:00'],
-                ['Charlie Wilson', 'charlie@email.com', 'Delivery Hours', 'What are your delivery hours?', '2024-01-14 16:45:00'],
-                ['Diana Davis', 'diana@email.com', 'Large Order', 'Can I place a large order for a party?', '2024-01-13 12:30:00']
+            // Insert sample products
+            const sampleProducts = [
+                ['Rice 5kg', 1200.00, '', 4],
+                ['Apple 1kg', 450.00, '', 1],
+                ['Carrot 500g', 150.00, '', 1],
+                ['Milk 1L', 250.00, '', 2]
             ];
-            const insertQuery = "INSERT INTO messages (name, email, subject, message, date) VALUES ?";
-            db.query(insertQuery, [sampleMessages], (err) => {
-                if (err) throw err;
-                console.log("Sample messages inserted");
+            const insertProducts = "INSERT INTO products (name, price, image, category) VALUES (?, ?, ?, ?)";
+            sampleProducts.forEach(product => {
+                db.run(insertProducts, product, (err) => {
+                    if (err) {
+                        console.error('Failed to insert sample product:', err);
+                        return;
+                    }
+                });
             });
+            console.log("Sample products inserted");
         }
     });
 
     // Insert admin user
     try {
         const hashedAdminPassword = await bcrypt.hash('admin123', 10);
-        const insertAdmin = "INSERT INTO users (name, email, phone, password, role) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE password=?, role='admin'";
-        db.query(insertAdmin, ['Admin User', 'admin@mkb.com', '0771234567', hashedAdminPassword, 'admin', hashedAdminPassword], (err) => {
+        const insertAdmin = "INSERT OR REPLACE INTO users (id, name, email, phone, password, role) VALUES ((SELECT id FROM users WHERE email = 'admin@mkb.com'), ?, ?, ?, ?, ?)";
+        db.run(insertAdmin, ['Admin User', 'admin@mkb.com', '0771234567', hashedAdminPassword, 'admin'], (err) => {
             if (err) console.log("Admin user insertion error:", err);
             else console.log("Admin user ready: admin@mkb.com / admin123");
         });
@@ -166,4 +162,37 @@ async function insertSampleData() {
     console.log("Database & tables ready");
 }
 
-module.exports = db;
+// Wrapper to make SQLite compatible with mysql2 interface
+const dbWrapper = {
+    query: function(sql, params, callback) {
+        if (typeof params === 'function') {
+            callback = params;
+            params = [];
+        }
+
+        // Determine query type
+        const sqlUpper = sql.toUpperCase().trim();
+        if (sqlUpper.startsWith('SELECT')) {
+            if (sqlUpper.includes('COUNT(*)') || sqlUpper.includes('LIMIT 1')) {
+                db.get(sql, params, callback);
+            } else {
+                db.all(sql, params, callback);
+            }
+        } else if (sqlUpper.startsWith('INSERT') || sqlUpper.startsWith('UPDATE') || sqlUpper.startsWith('DELETE')) {
+            db.run(sql, params, function(err) {
+                if (callback) {
+                    // Mimic mysql2 result object
+                    const result = {
+                        insertId: this.lastID,
+                        affectedRows: this.changes
+                    };
+                    callback(err, result);
+                }
+            });
+        } else {
+            db.run(sql, params, callback);
+        }
+    }
+};
+
+module.exports = dbWrapper;

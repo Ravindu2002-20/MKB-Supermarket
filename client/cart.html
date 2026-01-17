@@ -1,106 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>MKB Supermarket | Shopping Cart</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MKB Supermarket | Shopping Cart</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="js/script.js" defer></script>
+</head>
+<body>
 
-        <link rel="stylesheet" href="styles.css">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-        <script src="js/script.js" defer></script>
-    </head>
-    <body>
-
-    <!-- HEADER -->
-    <header class="header">
-        <div class="header-top">
-            <div class="container">
-                <div class="header-top-content">
-                    <p class="welcome-text">
-                        Welcome to MKB Supermarket - Your Online Grocery Store !
-                    </p>
-                </div>
-            </div>
-        </div>
-        
-        <div class="header-main">
-            <div class="container">
-                <div class="header-content">
-
-                    <div class="logo">
-                        <div class="logo-circle">MKB</div>
-                        <div class="logo-text">
-                            <h1>MKB</h1>
-                            <p>Supermarket</p>
-                        </div>
-                    </div>
-                    
-                    <div class="header-actions">
-                        <!-- Back Button -->
-                        <button class="btn-icon" onclick="history.back()">
-                            <i class="fas fa-arrow-left"></i>
-                            <span class="desktop-only">Back</span>
-                        </button>
-
-                        <!-- Home Button -->
-                        <button class="btn-icon" onclick="window.location.href='index.html'">
-                            <i class="fas fa-home"></i>
-                            <span class="desktop-only">Home</span>
-                        </button>
-
-                        <!-- Mobile Menu Button -->
-                        <button class="btn-icon mobile-menu-btn" onclick="toggleMobileMenu()">
-                            <i class="fas fa-bars"></i>
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- CART PAGE -->
-    <main class="section active">
+<!-- HEADER -->
+<header class="header">
+    <div class="header-top">
         <div class="container">
-
-            <div class="section-header">
-                <h2>Shopping Cart</h2>
-                <p>Review your selected items</p>
+            <div class="header-top-content">
+                <p class="welcome-text">Welcome to MKB Supermarket - Your Online Grocery Store !</p>
             </div>
-
-            <div class="cart-page">
-
-                <div class="cart-items" id="cartBody">
-                    <!-- Cart items rendered by JS -->
-                </div>
-
-                <div class="cart-summary" id="cartFooter">
-                    <div class="cart-total">
-                        <span>Total:</span>
-                        <strong id="cartTotal">Rs. 0.00</strong>
-                    </div>
-
-                    <button class="btn btn-primary btn-block" onclick="checkout()">
-                        Proceed to Checkout
-                    </button>
-
-                    <button class="btn btn-secondary btn-block"
-                            onclick="window.location.href='products.html'">
-                        Continue Shopping
-                    </button>
-                </div>
-
-            </div>
-
         </div>
-    </main>
+    </div>
 
-    <!-- FOOTER -->
+    <div class="header-main">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-circle">MKB</div>
+                    <div class="logo-text">
+                        <h1>MKB</h1>
+                        <p>Supermarket</p>
+                    </div>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for products">
+                    <button class="search-btn" onclick="searchProducts()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn-icon" id="loginBtn" onclick="showLogin()">
+                        <i class="fas fa-user"></i>
+                        <span class="desktop-only">Login</span>
+                    </button>
+                    <button class="btn-icon cart-btn" onclick="window.location.href='cart.html'">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartBadge">0</span>
+                    </button>
+                    <button class="btn-icon mobile-menu-btn" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav">
+        <div class="container">
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="products.html">Products</a></li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<!-- MAIN -->
+<main class="section active">
+    <div class="container">
+        <div class="section-header">
+            <h2>Shopping Cart</h2>
+            <p>Review your items and proceed to checkout</p>
+        </div>
+
+        <div class="cart-container">
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items will be loaded here -->
+            </div>
+
+            <div class="cart-summary" id="cartSummary">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">Rs. 0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery:</span>
+                    <span>Free</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="total">Rs. 0.00</span>
+                </div>
+                <div class="order-type-section">
+                    <h4>Order Type</h4>
+                    <div class="form-group">
+                        <label>
+                            <input type="radio" name="orderType" value="delivery" checked> Delivery
+                        </label>
+                        <label>
+                            <input type="radio" name="orderType" value="pickup"> Pickup
+                        </label>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" id="checkoutBtn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
     <footer class="footer">
         <div class="container">
-
             <div class="footer-grid">
-
                 <div class="footer-col">
                     <div class="footer-logo">
                         <div class="logo-circle">MKB</div>
@@ -109,49 +122,323 @@
                             <p>Supermarket</p>
                         </div>
                     </div>
-                    <p>
-                        Your trusted online grocery store in Sri Lanka. With over
-                        40 years of excellence, we deliver fresh and affordable groceries.
-                    </p>
+                    <p>Your trusted online grocery store in Sri Lanka. With 40 years of excellance, 
+                        we offer high quality and fresh products at a more affordable prices.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
                 </div>
-
+                
                 <div class="footer-col">
                     <h4>Quick Links</h4>
                     <ul>
-                        <li><a href="index.html">Home</a></li>
+                        <li><a href="index.html#home">Home</a></li>
                         <li><a href="products.html">Products</a></li>
-                        <li><a href="index.html#categories">Categories</a></li>
-                        <li><a href="index.html#contact">Contact</a></li>
+                        <li><a href="index.html#about">About Us</a></li>
+                        <li><a href="index.html#contact">Contact Us</a></li>
                     </ul>
                 </div>
-
+                
                 <div class="footer-col">
                     <h4>Customer Service</h4>
                     <ul>
-                        <li><a href="#">My Account</a></li>
-                        <li><a href="#">Delivery Info</a></li>
-                        <li><a href="#">Return Policy</a></li>
-                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#" onclick="handleMyAccountClick()">My Account</a></li>
+                        <li><a href="my-account.html?section=delivery">Delivery Information</a></li>
+                        <li><a href="my-account.html?section=return">Return Policy</a></li>
+                        <li><a href="my-account.html?section=faq">FAQ</a></li>
                     </ul>
                 </div>
-
+                
                 <div class="footer-col">
                     <h4>Contact Info</h4>
                     <ul>
-                        <li><i class="fas fa-map-marker-alt"></i> Dehiwala, Sri Lanka</li>
+                        <li><i class="fas fa-map-marker-alt"></i>  MKB Ceylon (Pvt) Ltd, 84, Galle Road,Dehiwala, Sri Lanka</li>
                         <li><i class="fas fa-phone"></i> +94 11 273 9444</li>
-                        <li><i class="fas fa-envelope"></i> info@mkb.lk</li>
+                        <li><i class="fas fa-envelope"></i>  info@mkb.lk</li>
                     </ul>
                 </div>
-
             </div>
-
+            
             <div class="footer-bottom">
                 <p>&copy; 2025 MKB Supermarket. All rights reserved.</p>
             </div>
-
         </div>
     </footer>
 
-    </body>
+<!-- Checkout Modal -->
+<div class="modal" id="checkoutModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeCheckout()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h2>Checkout</h2>
+
+        <form id="checkoutForm" onsubmit="handleCheckout(event)">
+            <div class="checkout-section">
+                <h3>Delivery Address</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Street Address</label>
+                        <input type="text" name="street" required>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Postal Code</label>
+                        <input type="text" name="postal_code" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Phone</label>
+                        <input type="tel" name="contact_phone" required>
+                    </div>
+                </div>
+            </div>
+
+
+            <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+            <div id="checkoutMessage"></div>
+        </form>
+    </div>
+</div>
+
+<!-- Order Confirmation Modal -->
+<div class="modal" id="orderConfirmationModal">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeOrderConfirmation()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h2>Order Confirmation</h2>
+        <div id="orderDetails">
+            <!-- Order details will be populated here -->
+        </div>
+        <button class="btn btn-primary" onclick="closeOrderConfirmation()">Close</button>
+    </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+    <div class="modal-content modal-small">
+        <button class="close-btn" onclick="closeLogin()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h2>Welcome Back</h2>
+        <p>Login to your MKB Supermarket account</p>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="username" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginpassword" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <p class="text-center">Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+    </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal" id="registerModal">
+    <div class="modal-content modal-small">
+        <button class="close-btn" onclick="closeRegister()">
+            <i class="fas fa-times"></i>
+        </button>
+        <h2>Create Account</h2>
+        <p>Register for MKB Supermarket</p>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="phone" placeholder="+94771234567" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="registerPassword" placeholder="Create a password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Register</button>
+        </form>
+
+        <p class="text-center">Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+    </div>
+</div>
+
+<script>
+// Load cart on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadCart();
+    updateCartBadge();
+
+    // Set order type from localStorage
+    const orderType = localStorage.getItem('orderType') || 'delivery';
+    const orderTypeRadio = document.querySelector(`input[name="orderType"][value="${orderType}"]`);
+    if (orderTypeRadio) orderTypeRadio.checked = true;
+
+    // Add event listeners for order type change
+    document.querySelectorAll('input[name="orderType"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            localStorage.setItem('orderType', this.value);
+        });
+    });
+});
+
+// Cart functions
+function loadCart() {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const cartItems = document.getElementById('cartItems');
+    const cartSummary = document.getElementById('cartSummary');
+
+    if (cart.length === 0) {
+        cartItems.innerHTML = '<p class="empty-cart">Your cart is empty. <a href="products.html">Continue shopping</a></p>';
+        cartSummary.style.display = 'none';
+        return;
+    }
+
+    cartSummary.style.display = 'block';
+    let html = '';
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        html += `
+            <div class="cart-item">
+                <img src="${item.image || 'assets/default.jpg'}" alt="${item.name}">
+                <div class="cart-item-details">
+                    <h4>${item.name}</h4>
+                    <p>Rs. ${item.price.toFixed(2)}</p>
+                    <div class="quantity-controls">
+                        <button onclick="updateQuantity(${index}, ${item.quantity - 1})">-</button>
+                        <span>${item.quantity}</span>
+                        <button onclick="updateQuantity(${index}, ${item.quantity + 1})">+</button>
+                    </div>
+                </div>
+                <div class="cart-item-total">
+                    <p>Rs. ${itemTotal.toFixed(2)}</p>
+                    <button class="remove-btn" onclick="removeFromCart(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    cartItems.innerHTML = html;
+    document.getElementById('subtotal').textContent = `Rs. ${total.toFixed(2)}`;
+    document.getElementById('total').textContent = `Rs. ${total.toFixed(2)}`;
+}
+
+function updateQuantity(index, newQuantity) {
+    if (newQuantity < 1) return;
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    cart[index].quantity = newQuantity;
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadCart();
+    updateCartBadge();
+}
+
+function removeFromCart(index) {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadCart();
+    updateCartBadge();
+}
+
+function proceedToCheckout() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showLogin();
+        return;
+    }
+    document.getElementById('checkoutModal').style.display = 'block';
+}
+
+function closeCheckout() {
+    document.getElementById('checkoutModal').style.display = 'none';
+}
+
+function closeOrderConfirmation() {
+    document.getElementById('orderConfirmationModal').style.display = 'none';
+    window.location.href = 'my-account.html';
+}
+
+function populateOrderConfirmation(cart, orderType) {
+    const details = document.getElementById('orderDetails');
+    const total = document.getElementById('total').textContent;
+    let itemsHtml = '';
+    cart.forEach(item => {
+        itemsHtml += `<p>${item.name} x ${item.quantity} - Rs. ${(item.price * item.quantity).toFixed(2)}</p>`;
+    });
+    details.innerHTML = `
+        <p><strong>Order Type:</strong> ${orderType.charAt(0).toUpperCase() + orderType.slice(1)}</p>
+        <p><strong>Total:</strong> ${total}</p>
+        <h4>Items:</h4>
+        ${itemsHtml}
+    `;
+}
+
+function handleCheckout(event) {
+    event.preventDefault();
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showLogin();
+        return;
+    }
+
+    const formData = new FormData(event.target);
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+    const orderData = {
+        order_type: localStorage.getItem('orderType') || 'delivery',
+        address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
+        contact_phone: formData.get('contact_phone'),
+        items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
+    };
+
+    fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(orderData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const orderType = localStorage.getItem('orderType') || 'delivery';
+            localStorage.removeItem('cart');
+            updateCartBadge();
+            populateOrderConfirmation(cart, orderType);
+            document.getElementById('orderConfirmationModal').style.display = 'block';
+        } else {
+            document.getElementById('checkoutMessage').innerHTML = `<p style="color: red;">${data.message}</p>`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('checkoutMessage').innerHTML = '<p style="color: red;">Error placing order</p>';
+    });
+}
+</script>
+
+</body>
 </html>
