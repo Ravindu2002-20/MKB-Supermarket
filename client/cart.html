@@ -40,10 +40,20 @@
                 </div>
 
                 <div class="header-actions">
-                    <button class="btn-icon" id="loginBtn" onclick="showLogin()">
-                        <i class="fas fa-user"></i>
-                        <span class="desktop-only">Login</span>
-                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <button class="btn-icon" id="loginBtn" onclick="showLogin()">
+                            <i class="fas fa-user"></i>
+                            <span class="desktop-only">Login</span>
+                        </button>
+                        <div class="dropdown-menu" id="dropdownMenu">
+                            <button type="button" onclick="goToMyAccount()">
+                                <i class="fas fa-user"></i> My Account
+                            </button>
+                            <button type="button" onclick="showLogoutConfirm()">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </div>
+                    </div>
                     <button class="btn-icon cart-btn" onclick="window.location.href='cart.html'">
                         <i class="fas fa-shopping-cart"></i>
                         <span class="cart-badge" id="cartBadge">0</span>
@@ -144,7 +154,7 @@
                 <div class="footer-col">
                     <h4>Customer Service</h4>
                     <ul>
-                        <li><a href="#" onclick="handleMyAccountClick()">My Account</a></li>
+                        <li><button type="button" onclick="handleMyAccountClick()">My Account</button></li>
                         <li><a href="my-account.html?section=delivery">Delivery Information</a></li>
                         <li><a href="my-account.html?section=return">Return Policy</a></li>
                         <li><a href="my-account.html?section=faq">FAQ</a></li>
@@ -180,26 +190,48 @@
                 <h3>Delivery Address</h3>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Street Address</label>
-                        <input type="text" name="street" required>
+                        <label for="street">Street Address</label>
+                        <input type="text" id="street" name="street" required>
                     </div>
                     <div class="form-group">
-                        <label>City</label>
-                        <input type="text" name="city" required>
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" required>
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Postal Code</label>
-                        <input type="text" name="postal_code" required>
+                        <label for="postalCode">Postal Code</label>
+                        <input type="text" id="postalCode" name="postal_code" required>
                     </div>
                     <div class="form-group">
-                        <label>Contact Phone</label>
-                        <input type="tel" name="contact_phone" required>
+                        <label for="contactPhone">Contact Phone</label>
+                        <input type="tel" id="contactPhone" name="contact_phone" required>
                     </div>
                 </div>
             </div>
 
+            <div class="checkout-section">
+                <h3>Order Details</h3>
+                <div class="form-group">
+                    <label for="orderTypeDelivery">Order Type</label>
+                    <div>
+                        <label>
+                            <input type="radio" id="orderTypeDelivery" name="orderType" value="delivery" checked> Delivery
+                        </label>
+                        <label>
+                            <input type="radio" name="orderType" value="pickup"> Pickup
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod" name="paymentMethod" required>
+                        <option value="">Select Payment Method</option>
+                        <option value="cash">Cash on Delivery</option>
+                        <option value="card">Card</option>
+                    </select>
+                </div>
+            </div>
 
             <button type="submit" class="btn btn-primary btn-block">Place Order</button>
             <div id="checkoutMessage"></div>
@@ -232,17 +264,17 @@
 
         <form id="loginForm" onsubmit="handleLogin(event)">
             <div class="form-group">
-                <label>Email</label>
+                <label for="username">Email</label>
                 <input type="email" id="username" placeholder="your@email.com" required>
             </div>
             <div class="form-group">
-                <label>Password</label>
+                <label for="loginpassword">Password</label>
                 <input type="password" id="loginpassword" placeholder="Enter your password" required>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Login</button>
         </form>
 
-        <p class="text-center">Don't have an account? <a href="#" onclick="showRegister()">Register here</a></p>
+        <p class="text-center">Don't have an account? <button type="button" onclick="showRegister()">Register here</button></p>
     </div>
 </div>
 
@@ -257,25 +289,25 @@
 
         <form id="registerForm" onsubmit="handleRegister(event)">
             <div class="form-group">
-                <label>Full Name</label>
+                <label for="name">Full Name</label>
                 <input type="text" id="name" placeholder="John Doe" required>
             </div>
             <div class="form-group">
-                <label>Email</label>
+                <label for="email">Email</label>
                 <input type="email" id="email" placeholder="your@email.com" required>
             </div>
             <div class="form-group">
-                <label>Phone Number</label>
+                <label for="phone">Phone Number</label>
                 <input type="tel" id="phone" placeholder="+94771234567" required>
             </div>
             <div class="form-group">
-                <label>Password</label>
+                <label for="registerPassword">Password</label>
                 <input type="password" id="registerPassword" placeholder="Create a password" required>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Register</button>
         </form>
 
-        <p class="text-center">Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+        <p class="text-center">Already have an account? <button type="button" onclick="showLogin()">Login here</button></p>
     </div>
 </div>
 
@@ -283,7 +315,7 @@
 // Load cart on page load
 document.addEventListener('DOMContentLoaded', function() {
     loadCart();
-    updateCartBadge();
+    updateCartDisplay();
 
     // Set order type from localStorage
     const orderType = localStorage.getItem('orderType') || 'delivery';
@@ -350,7 +382,7 @@ function updateQuantity(index, newQuantity) {
     cart[index].quantity = newQuantity;
     localStorage.setItem('cart', JSON.stringify(cart));
     loadCart();
-    updateCartBadge();
+    updateCartDisplay();
 }
 
 function removeFromCart(index) {
@@ -358,7 +390,7 @@ function removeFromCart(index) {
     cart.splice(index, 1);
     localStorage.setItem('cart', JSON.stringify(cart));
     loadCart();
-    updateCartBadge();
+    updateCartDisplay();
 }
 
 function proceedToCheckout() {
@@ -368,6 +400,14 @@ function proceedToCheckout() {
         return;
     }
     document.getElementById('checkoutModal').style.display = 'block';
+    const orderType = localStorage.getItem('orderType') || 'delivery';
+    const modalOrderTypeRadio = document.querySelector(`#checkoutModal input[name="orderType"][value="${orderType}"]`);
+    if (modalOrderTypeRadio) modalOrderTypeRadio.checked = true;
+    document.querySelectorAll('#checkoutModal input[name="orderType"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            localStorage.setItem('orderType', this.value);
+        });
+    });
 }
 
 function closeCheckout() {
@@ -376,7 +416,7 @@ function closeCheckout() {
 
 function closeOrderConfirmation() {
     document.getElementById('orderConfirmationModal').style.display = 'none';
-    window.location.href = 'my-account.html';
+    globalThis.location.href = 'my-account.html';
 }
 
 function populateOrderConfirmation(cart, orderType) {
@@ -406,7 +446,8 @@ function handleCheckout(event) {
     const cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
     const orderData = {
-        order_type: localStorage.getItem('orderType') || 'delivery',
+        order_type: formData.get('orderType') || 'delivery',
+        payment_method: formData.get('paymentMethod'),
         address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
         contact_phone: formData.get('contact_phone'),
         items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
@@ -424,18 +465,18 @@ function handleCheckout(event) {
     .then(data => {
         if (data.success) {
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-            const orderType = localStorage.getItem('orderType') || 'delivery';
+            const orderType = formData.get('orderType') || 'delivery';
             localStorage.removeItem('cart');
-            updateCartBadge();
+            updateCartDisplay();
             populateOrderConfirmation(cart, orderType);
             document.getElementById('orderConfirmationModal').style.display = 'block';
         } else {
-            document.getElementById('checkoutMessage').innerHTML = `<p style="color: red;">${data.message}</p>`;
+            showErrorMessage('checkoutMessage', data.message);
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        document.getElementById('checkoutMessage').innerHTML = '<p style="color: red;">Error placing order</p>';
+        showErrorMessage('checkoutMessage', 'Error placing order. Please try again.');
     });
 }
 </script>

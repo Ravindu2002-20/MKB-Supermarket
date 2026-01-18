@@ -25,6 +25,7 @@ const queries = [
         role TEXT DEFAULT 'customer',
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`,
+    `CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)`,
     `CREATE TABLE IF NOT EXISTS categories (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -46,6 +47,8 @@ const queries = [
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (category) REFERENCES categories(id)
     )`,
+    `CREATE INDEX IF NOT EXISTS idx_products_category ON products(category)`,
+    `CREATE INDEX IF NOT EXISTS idx_products_name ON products(name)`,
     `CREATE TABLE IF NOT EXISTS orders (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         customer_id INTEGER,
@@ -61,6 +64,8 @@ const queries = [
         contact_phone TEXT,
         FOREIGN KEY (customer_id) REFERENCES users(id)
     )`,
+    `CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders(customer_id)`,
+    `CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status)`,
     `CREATE TABLE IF NOT EXISTS order_items (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         order_id INTEGER,
@@ -70,6 +75,7 @@ const queries = [
         FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
         FOREIGN KEY (product_id) REFERENCES products(id)
     )`,
+    `CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items(order_id)`,
     `CREATE TABLE IF NOT EXISTS messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         customer_id INTEGER NOT NULL,
@@ -83,19 +89,23 @@ const queries = [
     )`
 ];
 
-let completed = 0;
-queries.forEach(query => {
+let queryIndex = 0;
+function runNextQuery() {
+    if (queryIndex >= queries.length) {
+        insertSampleData();
+        return;
+    }
+    const query = queries[queryIndex];
     db.run(query, err => {
         if (err) {
             console.error('Failed to create table:', err);
             process.exit(1);
         }
-        completed++;
-        if (completed === queries.length) {
-            insertSampleData();
-        }
+        queryIndex++;
+        runNextQuery();
     });
-});
+}
+runNextQuery();
 
 async function insertSampleData() {
     // Insert sample categories
@@ -121,7 +131,6 @@ async function insertSampleData() {
                 db.run(insertQuery, category, (err) => {
                     if (err) {
                         console.error('Failed to insert sample category:', err);
-                        return;
                     }
                 });
             });
@@ -129,17 +138,16 @@ async function insertSampleData() {
 
             // Insert sample products
             const sampleProducts = [
-                ['Rice 5kg', 1200.00, '', 4],
-                ['Apple 1kg', 450.00, '', 1],
-                ['Carrot 500g', 150.00, '', 1],
-                ['Milk 1L', 250.00, '', 2]
+                ['Rice 5kg', 1200, '', 4],
+                ['Apple 1kg', 450, '', 1],
+                ['Carrot 500g', 150, '', 1],
+                ['Milk 1L', 250, '', 2]
             ];
             const insertProducts = "INSERT INTO products (name, price, image, category) VALUES (?, ?, ?, ?)";
             sampleProducts.forEach(product => {
                 db.run(insertProducts, product, (err) => {
                     if (err) {
                         console.error('Failed to insert sample product:', err);
-                        return;
                     }
                 });
             });
@@ -148,12 +156,13 @@ async function insertSampleData() {
     });
 
     // Insert admin user
+    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123'; // Use env var, fallback for dev
     try {
-        const hashedAdminPassword = await bcrypt.hash('admin123', 10);
+        const hashedAdminPassword = await bcrypt.hash(adminPassword, 10);
         const insertAdmin = "INSERT OR REPLACE INTO users (id, name, email, phone, password, role) VALUES ((SELECT id FROM users WHERE email = 'admin@mkb.com'), ?, ?, ?, ?, ?)";
         db.run(insertAdmin, ['Admin User', 'admin@mkb.com', '0771234567', hashedAdminPassword, 'admin'], (err) => {
             if (err) console.log("Admin user insertion error:", err);
-            else console.log("Admin user ready: admin@mkb.com / admin123");
+            else console.log("Admin user ready: admin@mkb.com / [password set via env]");
         });
     } catch (error) {
         console.log("Error hashing admin password:", error);

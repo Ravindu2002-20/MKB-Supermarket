@@ -3,41 +3,40 @@ const db = require('../db');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-
-// Middleware
-function authenticateToken(req, res, next) {
-    const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
-    if (!token) return res.status(401).json({ success: false, message: 'Access token required' });
-    jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
-        if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
-        req.user = user;
-        next();
-    });
-}
-function requireAdmin(req, res, next) {
-    if (req.user?.role !== 'admin') return res.status(403).json({ success: false, message: 'Admin access required' });
-    next();
-}
+const path = require('node:path');
+const fs = require('node:fs');
+const { authenticateToken, requireAdmin } = require('../middleware/auth');
 
 function slugify(name) {
     return String(name || '')
         .toLowerCase()
-        .replace(/&/g, 'and')
+        .replaceAll('&', 'and')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
 }
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
-const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const allowedMimes = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+
+function validateImageBuffer(buffer) {
+    // Check magic bytes
+    if (buffer.length < 4) return false;
+    const header = buffer.slice(0, 4);
+    // JPEG: FF D8 FF
+    if (header[0] === 0xFF && header[1] === 0xD8 && header[2] === 0xFF) return true;
+    // PNG: 89 50 4E 47
+    if (header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47) return true;
+    // WEBP: 52 49 46 46 ... 57 45 42 50
+    if (header[0] === 0x52 && header[1] === 0x49 && header[2] === 0x46 && header[3] === 0x46 &&
+        buffer[8] === 0x57 && buffer[9] === 0x45 && buffer[10] === 0x42 && buffer[11] === 0x50) return true;
+    return false;
+}
 
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: { fileSize: MAX_SIZE },
     fileFilter: (req, file, cb) => {
-        if (!allowedMimes.includes(file.mimetype)) {
+        if (!allowedMimes.has(file.mimetype)) {
             return cb(new Error('Only JPEG, PNG, or WEBP images are allowed'));
         }
         cb(null, true);
@@ -97,7 +96,6 @@ router.get("/products", (req, res) => {
         let orderBy = "name ASC";
         if (sort === 'price') orderBy = "price ASC";
         else if (sort === 'price_desc') orderBy = "price DESC";
-        else if (sort === 'name') orderBy = "name ASC";
         else if (sort === 'name_desc') orderBy = "name DESC";
         else if (sort === 'newest') orderBy = "id DESC";
         else if (sort === 'oldest') orderBy = "id ASC";
@@ -107,7 +105,7 @@ router.get("/products", (req, res) => {
 
     const offset = (page - 1) * limit;
     sql += ` LIMIT ? OFFSET ?`;
-    params.push(parseInt(limit), offset);
+    params.push(Number.parseInt(limit), offset);
 
     db.query(countSql, countParams, (err, countResults) => {
         if (err) return res.json({ success: false, message: "Failed to count products" });
@@ -116,7 +114,7 @@ router.get("/products", (req, res) => {
 
         db.query(sql, params, (err, results) => {
             if (err) return res.json({ success: false, message: "Failed to retrieve products" });
-            res.json({ success: true, products: results, total, totalPages, currentPage: parseInt(page) });
+            res.json({ success: true, products: results, total, totalPages, currentPage: Number.parseInt(page) });
         });
     });
 });
@@ -139,10 +137,13 @@ router.post("/products", authenticateToken, requireAdmin, upload.single('image')
         }
         let imagePath = '';
         if (req.file) {
+            if (!validateImageBuffer(req.file.buffer)) {
+                return res.json({ success: false, message: 'Invalid image file' });
+            }
             const slug = await resolveCategorySlug(category);
             const destDir = path.join(__dirname, '..', '..', 'client', 'assets', 'products', slug);
             const filename = writeImageBuffer(req.file.buffer, destDir, name, req.file.originalname);
-            imagePath = `/assets/products/${slug}/${filename}`.replace(/\\/g, '/');
+            imagePath = `/assets/products/${slug}/${filename}`.replaceAll('\\', '/');
         }
         const sql = "INSERT INTO products (name, price, image, category, description, stock, status, sku) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         db.query(sql, [name, price, imagePath, category, description, Number(stock), status, sku], (err, result) => {
@@ -168,10 +169,13 @@ router.put("/products/:id", authenticateToken, requireAdmin, upload.single('imag
 
         let imagePath = null;
         if (req.file) {
+            if (!validateImageBuffer(req.file.buffer)) {
+                return res.json({ success: false, message: 'Invalid image file' });
+            }
             const slug = await resolveCategorySlug(category);
             const destDir = path.join(__dirname, '..', '..', 'client', 'assets', 'products', slug);
             const filename = writeImageBuffer(req.file.buffer, destDir, name, req.file.originalname);
-            imagePath = `/assets/products/${slug}/${filename}`.replace(/\\/g, '/');
+            imagePath = `/assets/products/${slug}/${filename}`.replaceAll('\\', '/');
         }
 
         let sql;

@@ -21,7 +21,7 @@ function renderProducts(list) {
         const card = document.createElement("div");
         card.className = "product-card";
 
-        const imgSrc = product.image ? product.image : 'assets/snacks.jpeg';
+        const imgSrc = product.image ? product.image : 'assets/default.jpg';
         card.innerHTML = `
             <div class="product-image">
                 <img src="${imgSrc}" alt="${product.name}" />
@@ -43,7 +43,7 @@ function renderProducts(list) {
     // Attach event listeners to add-to-cart buttons
     document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            const id = parseInt(btn.dataset.productId);
+            const id = Number.parseInt(btn.dataset.productId);
             const product = allProducts.find(p => p.id === id);
             if (product) {
                 addToCart(product.id, product.name, product.price, product.image || '');
@@ -187,10 +187,10 @@ function fetchProducts(category = 'all', sort = '', page = 1, search = '') {
 
 function loadSampleData() {
     allProducts = [
-        { id: 1, name: 'Rice 5kg', price: 1200.00, image: '', category: 4 },
-        { id: 2, name: 'Apple 1kg', price: 450.00, image: '', category: 1 },
-        { id: 3, name: 'Carrot 500g', price: 150.00, image: '', category: 1 },
-        { id: 4, name: 'Milk 1L', price: 250.00, image: '', category: 2 }
+        { id: 1, name: 'Rice 5kg', price: 1200, image: '', category: 4 },
+        { id: 2, name: 'Apple 1kg', price: 450, image: '', category: 1 },
+        { id: 3, name: 'Carrot 500g', price: 150, image: '', category: 1 },
+        { id: 4, name: 'Milk 1L', price: 250, image: '', category: 2 }
     ];
     totalPages = 1;
     currentPage = 1;
@@ -198,7 +198,7 @@ function loadSampleData() {
 }
 
 function applyUrlFilters() {
-    const urlParams = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(globalThis.location.search);
     const category = urlParams.get('category');
     const sort = urlParams.get('sort');
     if (category) {
@@ -244,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Socket.io for real-time updates
-    const socket = io(window.location.origin);
+    const socket = io(globalThis.location.origin);
 
     socket.on('productAdded', (product) => {
         console.log('Product added:', product);

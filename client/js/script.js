@@ -1,13 +1,32 @@
 /* init */
 document.addEventListener("DOMContentLoaded", function () {
-    if (window.location.pathname === "/index.html") {
+    if (globalThis.location.pathname === "/index.html") {
         showSection("home");
     }
     loadCategories();
+
+    // Debug: Check FontAwesome loading
+    console.log('Checking FontAwesome load...');
+    setTimeout(() => {
+        const testIcon = document.createElement('i');
+        testIcon.className = 'fas fa-shopping-cart';
+        testIcon.style.position = 'absolute';
+        testIcon.style.left = '-9999px';
+        document.body.appendChild(testIcon);
+        const computedStyle = globalThis.getComputedStyle(testIcon);
+        console.log('FontAwesome test icon font-family:', computedStyle.fontFamily);
+        console.log('FontAwesome test icon content:', computedStyle.content);
+        if (computedStyle.fontFamily.includes('Font Awesome') || computedStyle.content !== 'normal') {
+            console.log('FontAwesome appears to be loaded correctly.');
+        } else {
+            console.error('FontAwesome may not be loaded. Check network or CDN link.');
+        }
+        testIcon.remove();
+    }, 2000);
 });
 
 // API base for all requests (handles dynamic port)
-const API_BASE = window.API_BASE || window.location.origin;
+const API_BASE = globalThis.API_BASE || globalThis.location.origin;
 
 /* section switching */
 function showSection(sectionId) {
@@ -15,7 +34,7 @@ function showSection(sectionId) {
     sections.forEach(sec => {
         sec.style.display = sec.id === sectionId ? "block" : "none";
     });
-    window.scrollTo(0, 0);
+    globalThis.scrollTo(0, 0);
 }
 
 // Safe handling on load/refresh without forced redirects
@@ -25,9 +44,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const redirect = localStorage.getItem('postLoginRedirect');
     if (redirect) {
         localStorage.removeItem('postLoginRedirect');
-        window.location.hash = redirect;
+        globalThis.location.hash = redirect;
     } else {
-        const hash = window.location.hash;
+        const hash = globalThis.location.hash;
         if (hash) {
             const target = document.querySelector(hash);
             if (target) target.scrollIntoView({ behavior: "smooth" });
@@ -46,6 +65,8 @@ function searchProducts() {
     const searchValue = document.getElementById("searchInput").value.toLowerCase();
     const products = document.querySelectorAll(".product-card");
 
+    if (products.length === 0) return; // No products to search on this page
+
     products.forEach(product => {
         const name = product.querySelector("h3").innerText.toLowerCase();
         product.style.display = name.includes(searchValue) ? "block" : "none";
@@ -54,13 +75,18 @@ function searchProducts() {
 
 /* filter */
 function filterProducts() {
-    const brand = document.getElementById("filterBrand").value;
-    const price = document.getElementById("filterPrice").value;
+    const filterBrandEl = document.getElementById("filterBrand");
+    const filterPriceEl = document.getElementById("filterPrice");
+
+    if (!filterBrandEl || !filterPriceEl) return; // Filters not present on this page
+
+    const brand = filterBrandEl.value;
+    const price = filterPriceEl.value;
     const products = document.querySelectorAll(".product-card");
 
     products.forEach(product => {
-        const productBrand = product.getAttribute("data-brand");
-        const productPrice = parseFloat(product.getAttribute("data-price"));
+        const productBrand = product.dataset.brand;
+        const productPrice = Number.parseFloat(product.dataset.price);
         let visible = true;
 
         if (brand !== "all" && productBrand !== brand) visible = false;
@@ -83,6 +109,7 @@ initCarousel();
 
 function initCarousel() {
     showSlide(slideIndex);
+    createCarouselDots();
     startAutoSlide();
 }
 
@@ -103,6 +130,8 @@ function showSlide(n) {
 
     slides.forEach(slide => slide.classList.remove("active"));
     slides[slideIndex].classList.add("active");
+
+    updateCarouselDots();
 }
 
 function startAutoSlide() {
@@ -115,6 +144,32 @@ function startAutoSlide() {
 function resetAutoSlide() {
     clearInterval(autoSlideInterval);
     startAutoSlide();
+}
+
+function createCarouselDots() {
+    const dotsContainer = document.getElementById("carouselDots");
+    const slides = document.querySelectorAll(".carousel-slide");
+    dotsContainer.innerHTML = "";
+    slides.forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.className = "dot";
+        dot.dataset.slide = index;
+        dot.onclick = () => goToSlide(index);
+        dotsContainer.appendChild(dot);
+    });
+}
+
+function updateCarouselDots() {
+    const dots = document.querySelectorAll(".dot");
+    dots.forEach((dot, index) => {
+        dot.classList.toggle("active", index === slideIndex);
+    });
+}
+
+function goToSlide(n) {
+    slideIndex = n;
+    showSlide(slideIndex);
+    resetAutoSlide();
 }
 
 /* cart */
@@ -162,8 +217,8 @@ function updateCartDisplay() {
         cartBody.appendChild(row);
     });
 
-    totalElement.innerText = "Rs. " + total;
-    badge.innerText = count;
+    if (totalElement) totalElement.innerText = "Rs. " + total;
+    if (badge) badge.innerText = count;
 
     if (cart.length === 0) {
         cartBody.innerHTML = "<p class='empty-cart'>Your cart is empty.</p>";
@@ -186,10 +241,12 @@ function loadCategories() {
                 displayCategories(data.categories);
             } else {
                 console.error("Failed to load categories");
+                showErrorMessage("categoriesError", "Failed to load categories. Please refresh the page.");
             }
         })
         .catch(err => {
             console.error("Error fetching categories:", err);
+            showErrorMessage("categoriesError", "Network error. Please check your connection and try again.");
         });
 }
 
@@ -201,9 +258,9 @@ function displayCategories(categories) {
     categories.forEach(category => {
         const card = document.createElement("div");
         card.className = "category-card";
-        card.onclick = () => window.location.href = `products.html?category=${category.id}`;
+        card.onclick = () => globalThis.location.href = `products.html?category=${category.id}`;
         card.innerHTML = `
-            <img src="${category.image}" alt="${category.name}">
+            <img src="${category.image || 'assets/default.jpg'}" alt="${category.name}">
             <div class="category-card-content">
                 <h3>${category.name}</h3>
                 <p>${category.description}</p>
@@ -217,7 +274,6 @@ function displayCategories(categories) {
 function checkout() {
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
     const user = JSON.parse(localStorage.getItem("loggedUser"));
-    const token = localStorage.getItem("token");
 
     if (cart.length === 0) {
         alert("Your cart is empty.");
@@ -230,24 +286,55 @@ function checkout() {
         return;
     }
 
-    // Simple checkout form (in real app, have a proper checkout page)
-    const orderType = prompt("Order type: pickup or cash_on_delivery");
-    const address = prompt("Delivery address:");
+    // Show checkout modal
+    document.getElementById("checkoutModal").style.display = "flex";
+}
 
-    if (!orderType || !address) {
-        alert("Order cancelled.");
+function closeCheckout() {
+    document.getElementById("checkoutModal").style.display = "none";
+}
+
+function handleCheckout(event) {
+    event.preventDefault();
+
+    const orderTypeEl = document.querySelector('input[name="orderType"]:checked');
+    const streetEl = document.getElementById("street");
+    const cityEl = document.getElementById("city");
+    const postalCodeEl = document.getElementById("postalCode");
+    const paymentMethodEl = document.getElementById("paymentMethod");
+    const contactPhoneEl = document.getElementById("contactPhone");
+
+    // Debug logs for element references
+    console.log('orderTypeEl:', orderTypeEl);
+    console.log('streetEl:', streetEl);
+    console.log('cityEl:', cityEl);
+    console.log('postalCodeEl:', postalCodeEl);
+    console.log('paymentMethodEl:', paymentMethodEl);
+    console.log('contactPhoneEl:', contactPhoneEl);
+
+    if (!orderTypeEl || !streetEl || !cityEl || !postalCodeEl || !paymentMethodEl || !contactPhoneEl) {
+        console.error('One or more required form elements are missing from the DOM');
         return;
     }
 
-    const items = cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }));
+    const orderType = orderTypeEl.value;
+    const street = streetEl.value;
+    const city = cityEl.value;
+    const postalCode = postalCodeEl.value;
+    const paymentMethod = paymentMethodEl.value;
+    const contactPhone = contactPhoneEl.value;
+
+    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    const items = cart.map(item => ({ id: item.id, quantity: item.quantity }));
 
     fetch(`${API_BASE}/api/orders`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            "Content-Type": "application/json"
         },
-        body: JSON.stringify({ order_type: orderType, address, items })
+        credentials: 'include',
+        body: JSON.stringify({ order_type: orderType, street, city, postal_code: postalCode, payment_method: paymentMethod, contact_phone: contactPhone, items })
     })
     .then(res => res.json())
     .then(data => {
@@ -255,13 +342,14 @@ function checkout() {
             alert("Order placed successfully!");
             localStorage.removeItem("cart");
             updateCartDisplay();
+            closeCheckout();
         } else {
-            alert(data.message);
+            showErrorMessage("checkoutMessage", data.message);
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Checkout failed.");
+        showErrorMessage("checkoutMessage", "Checkout failed.");
     });
 }
 
@@ -281,7 +369,6 @@ function handleLogin(event) {
     event.preventDefault();
 
     const submitBtn = event.target.querySelector('button[type="submit"]');
-    const originalText = submitBtn.textContent;
     submitBtn.classList.add('loading');
     submitBtn.disabled = true;
 
@@ -306,12 +393,12 @@ function handleLogin(event) {
             const redirect = localStorage.getItem('postLoginRedirect');
             if (redirect) {
                 localStorage.removeItem('postLoginRedirect');
-                window.location.hash = redirect;
+                globalThis.location.hash = redirect;
                 return;
             }
             // Redirect admin to admin panel
             if (data.user.role === 'admin') {
-                window.location.href = ADMIN_REDIRECT_URL;
+                globalThis.location.href = ADMIN_REDIRECT_URL;
             }
         } else {
             showErrorMessage("loginMessage", data.message);
@@ -327,18 +414,17 @@ function handleLogin(event) {
 
 function updateLoginUI() {
     const loginBtn = document.getElementById("loginBtn");
-    const userDropdown = document.getElementById("userDropdown");
     const dropdownMenu = document.getElementById("dropdownMenu");
     const user = JSON.parse(localStorage.getItem("loggedUser"));
 
     if (user) {
         loginBtn.innerHTML = `<i class="fas fa-user"></i><span class="desktop-only">${user.name}</span><i class="fas fa-chevron-down" style="margin-left: 4px;"></i>`;
         loginBtn.onclick = toggleDropdown;
-        dropdownMenu.style.display = "none"; // Ensure hidden initially
+        if (dropdownMenu) dropdownMenu.style.display = "none"; // Ensure hidden initially
     } else {
         loginBtn.innerHTML = `<i class="fas fa-user"></i><span class="desktop-only">Login</span>`;
         loginBtn.onclick = showLogin;
-        dropdownMenu.style.display = "none";
+        if (dropdownMenu) dropdownMenu.style.display = "none";
     }
 }
 
@@ -360,7 +446,7 @@ document.addEventListener("click", function(event) {
 function goToMyAccount() {
     const user = JSON.parse(localStorage.getItem("loggedUser"));
     if (user) {
-        window.location.href = "my-account.html";
+        globalThis.location.href = "my-account.html";
     } else {
         showLogin();
     }
@@ -443,9 +529,17 @@ function showLogoutConfirm() {
 }
 
 function logout() {
-    localStorage.removeItem("loggedUser");
-    localStorage.removeItem("token");
-    window.location.href = "index.html";
+    fetch(`${API_BASE}/api/logout`, {
+        method: "POST",
+        credentials: 'include'
+    }).then(() => {
+        localStorage.removeItem("loggedUser");
+        globalThis.location.href = "index.html";
+    }).catch(error => {
+        console.error('Logout failed:', error);
+        // Optionally, still redirect or show error
+        globalThis.location.href = "index.html";
+    });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -470,7 +564,6 @@ function handleRegister(event) {
     event.preventDefault();
 
     const submitBtn = event.target.querySelector('button[type="submit"]');
-    const originalText = submitBtn.textContent;
     submitBtn.classList.add('loading');
     submitBtn.disabled = true;
 
@@ -494,7 +587,6 @@ function handleRegister(event) {
         submitBtn.disabled = false;
         if (result.success) {
             showSuccessMessage("registerMessage", result.message);
-            localStorage.setItem("token", result.token);
             // Auto login after register
             localStorage.setItem("loggedUser", JSON.stringify({ id: result.userId, name: data.name, email: data.email, role: 'customer' }));
             updateLoginUI();
@@ -517,8 +609,8 @@ function handleRegister(event) {
 function submitContactForm(event) {
     event.preventDefault();
 
-    const token = localStorage.getItem('token');
-    if (!token) {
+    const user = JSON.parse(localStorage.getItem("loggedUser"));
+    if (!user) {
         localStorage.setItem('postLoginRedirect', '#contact');
         showLogin();
         return;
@@ -534,9 +626,9 @@ function submitContactForm(event) {
     fetch(`${API_BASE}/api/messages`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`
+            "Content-Type": "application/json"
         },
+        credentials: 'include',
         body: JSON.stringify(data)
     })
     .then(res => res.json())
