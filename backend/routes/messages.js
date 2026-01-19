@@ -1,12 +1,16 @@
-const express = require('express');
-const db = require('../db');
+import express from 'express';
+import db from '../db.js';
 const router = express.Router();
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 // Middleware
 function authenticateToken(req, res, next) {
+    console.log('authenticateToken called');
+    console.log('Authorization header:', req.headers['authorization']);
+    console.log('Cookies:', req.headers['cookie']);
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const token = authHeader?.split(' ')[1];
+    console.log('Extracted token:', token ? 'present' : 'not present');
     if (!token) return res.status(401).json({ success: false, message: 'Access token required' });
     jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
         if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
@@ -79,4 +83,4 @@ router.delete("/messages/:id", authenticateToken, requireAdmin, (req, res) => {
     });
 });
 
-module.exports = router;
+export default router;

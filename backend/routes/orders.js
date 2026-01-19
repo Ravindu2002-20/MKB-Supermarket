@@ -193,5 +193,3 @@ router.delete("/orders/:id", authenticateToken, requireAdmin, (req, res) => {
 });
 
 export default router;
-
-module.exports = router;

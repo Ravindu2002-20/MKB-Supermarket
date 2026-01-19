@@ -1,6 +1,6 @@
-const sqlite3 = require("sqlite3").verbose();
-const bcrypt = require("bcrypt");
-require('dotenv').config();
+import sqlite3 from "sqlite3";
+import bcrypt from "bcrypt";
+import 'dotenv/config';
 
 const dbPath = process.env.DB_PATH || './mkb_supermarket.db';
 const db = new sqlite3.Database(dbPath, (err) => {
@@ -204,4 +204,4 @@ const dbWrapper = {
     }
 };
 
-module.exports = dbWrapper;
+export default dbWrapper;

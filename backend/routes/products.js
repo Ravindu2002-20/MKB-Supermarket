@@ -1,18 +1,17 @@
-const express = require('express');
-const db = require('../db');
+import express from 'express';
+import db from '../db.js';
 const router = express.Router();
-const jwt = require('jsonwebtoken');
-const multer = require('multer');
-const path = require('node:path');
-const fs = require('node:fs');
-const { authenticateToken, requireAdmin } = require('../middleware/auth');
+import multer from 'multer';
+import path from 'node:path';
+import fs from 'node:fs';
+import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 function slugify(name) {
     return String(name || '')
         .toLowerCase()
         .replaceAll('&', 'and')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
+        .replaceAll(/[^a-z0-9]+/g, '-')
+        .replaceAll(/(^-|-$)/g, '');
 }
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
@@ -211,4 +210,4 @@ router.delete("/products/:id", authenticateToken, requireAdmin, (req, res) => {
     });
 });
 
-module.exports = router;
+export default router;

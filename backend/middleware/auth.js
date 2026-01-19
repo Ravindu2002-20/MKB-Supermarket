@@ -1,12 +1,12 @@
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET;
+export const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
     throw new Error('JWT_SECRET environment variable is required');
 }
 
 // Middleware to verify JWT
-const authenticateToken = (req, res, next) => {
+export const authenticateToken = (req, res, next) => {
     let token = req.cookies.token;
 
     // Check Authorization header if no cookie
@@ -26,9 +26,7 @@ const authenticateToken = (req, res, next) => {
     });
 };
 
-const requireAdmin = (req, res, next) => {
+export const requireAdmin = (req, res, next) => {
     if (req.user?.role !== 'admin') return res.status(403).json({ success: false, message: 'Admin access required' });
     next();
 };
-
-module.exports = { authenticateToken, requireAdmin, JWT_SECRET };

@@ -148,6 +148,7 @@ function resetAutoSlide() {
 
 function createCarouselDots() {
     const dotsContainer = document.getElementById("carouselDots");
+    if (!dotsContainer) return;
     const slides = document.querySelectorAll(".carousel-slide");
     dotsContainer.innerHTML = "";
     slides.forEach((_, index) => {
@@ -357,8 +358,24 @@ function handleCheckout(event) {
 const ADMIN_REDIRECT_URL = "admin.html";
 
 function showLogin() {
-    document.getElementById("loginModal").style.display = "flex";
-    document.getElementById("loginForm").reset();
+    console.log("showLogin called");
+    const modal = document.getElementById("loginModal");
+    const form = document.getElementById("loginForm");
+    console.log("loginModal element:", modal);
+    console.log("loginForm element:", form);
+    if (modal) {
+        modal.style.display = '';
+        modal.classList.add('open');
+        console.log("Modal class 'open' added");
+    } else {
+        console.error("loginModal not found");
+    }
+    if (form) {
+        form.reset();
+        console.log("Form reset");
+    } else {
+        console.error("loginForm not found");
+    }
 }
 
 function closeLogin() {
@@ -610,6 +627,10 @@ function submitContactForm(event) {
     event.preventDefault();
 
     const user = JSON.parse(localStorage.getItem("loggedUser"));
+    const token = localStorage.getItem("token");
+    console.log('submitContactForm called');
+    console.log('User logged in:', user ? 'yes' : 'no');
+    console.log('Token in localStorage:', token ? 'present' : 'not present');
     if (!user) {
         localStorage.setItem('postLoginRedirect', '#contact');
         showLogin();
@@ -622,17 +643,23 @@ function submitContactForm(event) {
         subject: formData.get('subject'),
         message: formData.get('message')
     };
+    console.log('Sending data:', data);
 
     fetch(`${API_BASE}/api/messages`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
         },
         credentials: 'include',
         body: JSON.stringify(data)
     })
-    .then(res => res.json())
+    .then(res => {
+        console.log('Response status:', res.status);
+        return res.json();
+    })
     .then(result => {
+        console.log('Response result:', result);
         if (result.success) {
             alert("Message sent successfully.");
             form.reset();

@@ -1,12 +1,12 @@
-const express = require('express');
-const db = require('../db');
-const jwt = require('jsonwebtoken');
+import express from 'express';
+import db from '../db.js';
+import jwt from 'jsonwebtoken';
 const router = express.Router();
 
 // Middleware to authenticate token
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const token = authHeader?.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'Access token required' });
     jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
         if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
@@ -151,4 +151,4 @@ router.delete('/cart/remove/:productId', authenticateToken, (req, res) => {
     });
 });
 
-module.exports = router;
+export default router;

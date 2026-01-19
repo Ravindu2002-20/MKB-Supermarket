@@ -1,12 +1,12 @@
-const express = require('express');
-const db = require('../db');
+import express from 'express';
+import db from '../db.js';
 const router = express.Router();
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken';
 
 // Middleware to check auth
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const token = authHeader?.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'Access token required' });
     jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
         if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
@@ -71,4 +71,4 @@ router.delete("/customers/:id", authenticateToken, requireAdmin, (req, res) => {
     });
 });
 
-module.exports = router;
+export default router;

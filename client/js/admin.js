@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Section switching
     document.querySelectorAll('.admin-menu li[data-section]').forEach(item => {
         item.addEventListener('click', () => {
-            const section = item.getAttribute('data-section');
+            const section = item.dataset.section;
             showSection(section);
         });
     });
@@ -79,7 +79,7 @@ function logout() {
         localStorage.removeItem("loggedUser");
         localStorage.removeItem("token");
         console.log("Redirecting to index.html");
-        window.location.href = "index.html";
+        globalThis.location.href = "index.html";
     } catch (error) {
         console.error("Error during logout:", error);
     }
@@ -203,7 +203,7 @@ function addProduct() {
     if (stockEl) fd.append('stock', stockEl.value || 0);
     if (statusEl) fd.append('status', statusEl.value || 'active');
     if (skuEl) fd.append('sku', skuEl.value || '');
-    if (imageInput && imageInput.files && imageInput.files[0]) {
+    if (imageInput?.files?.[0]) {
         fd.append('image', imageInput.files[0]);
     }
 
@@ -264,7 +264,7 @@ function updateProduct() {
     if (stockEl) fd.append('stock', stockEl.value || 0);
     if (statusEl) fd.append('status', statusEl.value || 'active');
     if (skuEl) fd.append('sku', skuEl.value || '');
-    if (imageInput && imageInput.files && imageInput.files[0]) {
+    if (imageInput?.files?.[0]) {
         fd.append('image', imageInput.files[0]);
     }
 
@@ -446,7 +446,7 @@ function renderMessages(messages) {
             <p><strong>Date:</strong> ${new Date(msg.date).toLocaleDateString()}</p>
             <p>${msg.message}</p>
             <div class="message-actions">
-                <button class="btn btn-secondary btn-sm" onclick="updateMessageStatus(${msg.id}, '${statusAction}')">${statusText}</button>
+                <button class="${msg.status === 'unread' ? 'btn btn-secondary btn-sm' : 'btn btn-secondary-2 btn-sm'}" onclick="updateMessageStatus(${msg.id}, '${statusAction}')">${statusText}</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteMessage(${msg.id})">Delete</button>
             </div>
         `;

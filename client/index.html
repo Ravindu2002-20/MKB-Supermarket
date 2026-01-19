@@ -223,22 +223,87 @@
         
         <!-- About Section -->
         <section id="about" class="section">
-            <div class="container">
-                <div class="section-header">
-                    <h2>About Us</h2>
-                    <p>Learn more about MKB Supermarket</p>
-                </div>
-                <div class="about-content">
-                    <div class="about-text">
-                        <h3>Our Story</h3>
-                        <p>MKB Supermarket has been serving the community for over 40 years, providing fresh, quality groceries at affordable prices. We are committed to delivering the best shopping experience with our wide variety of products and excellent customer service.</p>
-                        <h3>Our Mission</h3>
-                        <p>To provide convenient, high-quality grocery shopping solutions that meet the needs of our customers while maintaining the highest standards of freshness and service.</p>
+            <div class="about-wrapper">
+                    <!-- Hero Section -->
+                    <section class="hero">
+                        <div class="hero-content">
+                            <h1 class="hero-title">MKB Supermarket</h1>
+                            <p class="hero-subtitle">Your trusted partner in quality grocery shopping since 1977</p>
+                        </div>
+                    </section>
+
+                    <!-- Stats Banner -->
+                    <section class="stats-banner">
+                        <div class="stats-container">
+                            <div class="stat-item">
+                                <div class="stat-number">40+</div>
+                                <div class="stat-label">Years of Excellence</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">100%</div>
+                                <div class="stat-label">Customer Focused</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Main Content -->
+                    <section class="content-container">
+                        <div class="content-grid">
+                            <div class="content-block">
+                                <h2>Who We Are</h2>
+                                <p>MKB Supermarket is a rapidly growing supermarket chain in Sri Lanka, delivering a modern and enjoyable shopping experience. Managed by MKB Ceylon (Pvt) Ltd., the brand builds on more than 40 years of experience in the retail industry. It began with its first grocery outlet in 1977 at Badulla and expanded into the supermarket business in 2012, attracting a large, loyal customer base across multiple locations.</p>
+                            </div>
+                            <div class="content-block">
+                                <h2>What We Do</h2>
+                                <p>At MKB Supermarket, we provide a wide variety of products to meet the everyday needs of our customers from fresh produce and chilled foods to groceries and household items. We focus on offering high-quality, fresh products at affordable prices.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Services Section -->
+                    <section class="services-section">
+                        <div class="services-container">
+                            <h2 class="services-title">How We Serve You</h2>
+                            <div class="services-grid">
+                                <div class="service-card">
+                                    <span class="service-icon">🥬</span>
+                                    <h3>Fresh Produce</h3>
+                                    <p>Carefully selected fruits, vegetables, and quality meats delivered fresh every day to ensure you get the best for your family.</p>
+                                </div>
+                                <div class="service-card">
+                                    <span class="service-icon">🛒</span>
+                                    <h3>Online Shopping</h3>
+                                    <p>Shop from the comfort of your home with our easy-to-use online platform designed for your convenience.</p>
+                                </div>
+                                <div class="service-card">
+                                    <span class="service-icon">🚚</span>
+                                    <h3>Doorstep Delivery</h3>
+                                    <p>Fast and reliable delivery service bringing your groceries right to your doorstep, saving you time and effort.</p>
+                                </div>
+                                <div class="service-card">
+                                    <span class="service-icon">💵</span>
+                                    <h3>Cash on Delivery</h3>
+                                    <p>Pay conveniently when you receive your order, giving you complete peace of mind with every purchase.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                <!-- Vision & Mission -->
+                        <section class="vision-mission">
+                            <div class="vm-grid">
+                                <div class="vm-card">
+                                    <h2>Our Mission</h2>
+                                    <p>Our mission is to make grocery shopping simple and satisfying for every customer by combining quality, choice, affordability, and convenience. We strive to serve our community with a wide range of products and friendly service that people trust for their daily needs.</p>
+                                </div>
+                                <div class="vm-card">
+                                    <h2>Our Vision</h2>
+                                    <p>We aim to be the most preferred supermarket in Sri Lanka — known for fresh produce, excellent customer care, and an easy shopping experience both in-store and online.</p>
+                                </div>
+                            </div>
+                        </section>
                     </div>
-                    <div class="about-image">
-                        <img src="assets/Hero banner.jpeg" alt="About MKB">
-                    </div>
-                </div>
+                </section>
             </div>
         </section>
 
@@ -346,7 +411,7 @@
                 <div class="footer-col">
                     <h4>Customer Service</h4>
                     <ul>
-                        <li><button type="button" onclick="handleMyAccountClick()">My Account</button></li>
+                        <li><button class="btn-a" type="button" onclick="handleMyAccountClick()">My Account</button></li>
                         <li><a href="my-account.html?section=delivery">Delivery Information</a></li>
                         <li><a href="my-account.html?section=return">Return Policy</a></li>
                         <li><a href="my-account.html?section=faq">FAQ</a></li>
@@ -390,8 +455,8 @@
                 <button type="submit" class="btn btn-primary btn-block">Login</button>
                 <div id="loginMessage"></div>
             </form>
-            
-            <p class="text-center">Don't have an account? <button type="button" onclick="showRegister()">Register here</button></p>
+
+            <p class="text-center">Don't have an account? <button type="button" class="btn-register" onclick="showRegister()">Register here</button></p>
         </div>
     </div>
 
@@ -426,7 +491,7 @@
                 <div id="registerMessage" style="margin-top: 10px; color: green;"></div>
             </form>
 
-            <p class="text-center">Already have an account? <button type="button" onclick="showLogin()">Login here</button></p>
+            <p class="text-center">Already have an account? <button type="button" class="btn-login" onclick="showLogin()">Login here</button></p>
         </div>
     </div>
 

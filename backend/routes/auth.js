@@ -1,8 +1,8 @@
-const express = require('express');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const db = require('../db');
-const { JWT_SECRET } = require('../middleware/auth');
+import express from 'express';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import db from '../db.js';
+import { JWT_SECRET } from '../middleware/auth.js';
 const router = express.Router();
 
 // REGISTER
@@ -86,4 +86,4 @@ router.post("/logout", (req, res) => {
     res.json({ success: true, message: "Logged out" });
 });
 
-module.exports = router;
+export default router;
