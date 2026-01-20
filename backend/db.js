@@ -117,14 +117,10 @@ async function insertSampleData() {
         }
         if (row.count === 0) {
             const sampleCategories = [
-                ['Fruits & Vegetables', 'assets/fruits-veg.jpeg', 'Fresh fruits and vegetables'],
-                ['Dairy', 'assets/dairy.jpeg', 'Milk, cheese, yogurt and more'],
+                ['Fruits and Vegetables', 'assets/fruits-veg.jpeg', 'Fresh fruits and vegetables'],
                 ['Meat', 'assets/meat.jpeg', 'Fresh meat and poultry'],
-                ['Bakery', 'assets/bakery.jpeg', 'Bread, cakes, pastries'],
-                ['Beverages', 'assets/beverages.jpeg', 'Drinks and refreshments'],
-                ['Grocery', 'assets/snacks.jpeg', 'Chips, nuts, sweets'],
-                ['Household', 'assets/household.jpeg', 'Cleaning and household items'],
-                ['Personal Care', 'assets/personal-care.jpeg', 'Health and beauty products']
+                ['Snacks', 'assets/snacks.jpeg', 'Chips, nuts, sweets'],
+                ['Dairy', 'assets/dairy.jpeg', 'Milk, cheese, yogurt and more']
             ];
             const insertQuery = "INSERT INTO categories (name, image, description) VALUES (?, ?, ?)";
             sampleCategories.forEach(category => {

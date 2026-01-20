@@ -88,13 +88,20 @@ function logout() {
 }
 
 function loadCategories() {
-    fetch("${API_BASE}/api/categories")
-        .then(res => res.json())
+    fetch(`${API_BASE}/api/categories`)
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load categories');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 categories = data.categories;
                 populateCategorySelect();
             }
+        })
+        .catch(error => {
+            console.error('Error loading categories:', error);
+            alert('Error loading categories');
         });
 }
 
@@ -111,7 +118,10 @@ function populateCategorySelect() {
 
 function loadProducts(page = 1) {
     fetch(`${API_BASE}/api/products?page=${page}&limit=10`)
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load products');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 products = data.products;
@@ -120,6 +130,10 @@ function loadProducts(page = 1) {
                 renderProductsTable();
                 renderPagination();
             }
+        })
+        .catch(error => {
+            console.error('Error loading products:', error);
+            alert('Error loading products');
         });
 }
 
@@ -186,11 +200,6 @@ function addProduct() {
     const price = form.querySelector("input[type='number']").value;
     const imageInput = form.querySelector("input[type='file']");
     const category = document.getElementById("productCategory").value;
-    // optional extended fields if present
-    const descriptionEl = form.querySelector("textarea[name='description']");
-    const stockEl = form.querySelector("input[name='stock']");
-    const statusEl = form.querySelector("select[name='status']");
-    const skuEl = form.querySelector("input[name='sku']");
 
     if (!name || !price || !category) {
         alert("Please fill all fields");
@@ -200,21 +209,26 @@ function addProduct() {
     const fd = new FormData();
     fd.append('name', name);
     fd.append('price', price);
-    fd.append('category', category);
-    if (descriptionEl) fd.append('description', descriptionEl.value || '');
-    if (stockEl) fd.append('stock', stockEl.value || 0);
-    if (statusEl) fd.append('status', statusEl.value || 'active');
-    if (skuEl) fd.append('sku', skuEl.value || '');
+    fd.append('category_id', category);
     if (imageInput?.files?.[0]) {
         fd.append('image', imageInput.files[0]);
     }
 
-    fetch("${API_BASE}/api/products", {
+    console.log('Sending product data:');
+    console.log('name:', fd.get('name'));
+    console.log('price:', fd.get('price'));
+    console.log('category_id:', fd.get('category_id'));
+    console.log('image:', fd.get('image') ? 'present' : 'not present');
+
+    fetch(`${API_BASE}/api/products`, {
         method: "POST",
         headers: { "Authorization": `Bearer ${token}` },
         body: fd
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to add product');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadProducts(currentPage);
@@ -224,7 +238,10 @@ function addProduct() {
             alert(data.message || "Error adding product");
         }
     })
-    .catch(() => alert("Error adding product"));
+    .catch(error => {
+        console.error('Error adding product:', error);
+        alert("Error adding product");
+    });
 }
 
 function editProduct(id) {
@@ -248,10 +265,6 @@ function updateProduct() {
     const price = form.querySelector("input[type='number']").value;
     const imageInput = form.querySelector("input[type='file']");
     const category = document.getElementById("productCategory").value;
-    const descriptionEl = form.querySelector("textarea[name='description']");
-    const stockEl = form.querySelector("input[name='stock']");
-    const statusEl = form.querySelector("select[name='status']");
-    const skuEl = form.querySelector("input[name='sku']");
 
     if (!name || !price || !category) {
         alert("Please fill all fields");
@@ -261,11 +274,7 @@ function updateProduct() {
     const fd = new FormData();
     fd.append('name', name);
     fd.append('price', price);
-    fd.append('category', category);
-    if (descriptionEl) fd.append('description', descriptionEl.value || '');
-    if (stockEl) fd.append('stock', stockEl.value || 0);
-    if (statusEl) fd.append('status', statusEl.value || 'active');
-    if (skuEl) fd.append('sku', skuEl.value || '');
+    fd.append('category_id', category);
     if (imageInput?.files?.[0]) {
         fd.append('image', imageInput.files[0]);
     }
@@ -275,7 +284,10 @@ function updateProduct() {
         headers: { "Authorization": `Bearer ${token}` },
         body: fd
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to update product');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadProducts(currentPage);
@@ -285,7 +297,10 @@ function updateProduct() {
             alert(data.message || "Error updating product");
         }
     })
-    .catch(() => alert("Error updating product"));
+    .catch(error => {
+        console.error('Error updating product:', error);
+        alert("Error updating product");
+    });
 }
 
 function deleteProduct(id) {
@@ -296,7 +311,10 @@ function deleteProduct(id) {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to delete product');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadProducts(currentPage);
@@ -305,7 +323,10 @@ function deleteProduct(id) {
             alert(data.message || "Error deleting product");
         }
     })
-    .catch(() => alert("Error deleting product"));
+    .catch(error => {
+        console.error('Error deleting product:', error);
+        alert("Error deleting product");
+    });
 }
 
 function cancelEdit() {
@@ -341,14 +362,21 @@ function showSection(sectionName) {
 // Load orders
 function loadOrders() {
     const token = localStorage.getItem("token");
-    fetch("${API_BASE}/api/orders", {
+    fetch(`${API_BASE}/api/orders`, {
         headers: { "Authorization": `Bearer ${token}` }
     })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load orders');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 renderOrdersTable(data.orders);
             }
+        })
+        .catch(error => {
+            console.error('Error loading orders:', error);
+            alert('Error loading orders');
         });
 }
 
@@ -388,7 +416,10 @@ function updateOrderStatus(id, status) {
         },
         body: JSON.stringify({ status })
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to update order status');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadOrders();
@@ -396,6 +427,10 @@ function updateOrderStatus(id, status) {
         } else {
             alert("Error updating status");
         }
+    })
+    .catch(error => {
+        console.error('Error updating order status:', error);
+        alert("Error updating order status");
     });
 }
 
@@ -409,7 +444,10 @@ function removeOrder(id) {
             "Authorization": `Bearer ${token}`
         }
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to remove order');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadOrders();
@@ -417,20 +455,31 @@ function removeOrder(id) {
         } else {
             alert("Error removing order");
         }
+    })
+    .catch(error => {
+        console.error('Error removing order:', error);
+        alert("Error removing order");
     });
 }
 
 // Load messages
 function loadMessages() {
     const token = localStorage.getItem("token");
-    fetch("${API_BASE}/api/messages", {
+    fetch(`${API_BASE}/api/messages`, {
         headers: { "Authorization": `Bearer ${token}` }
     })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load messages');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 renderMessages(data.messages);
             }
+        })
+        .catch(error => {
+            console.error('Error loading messages:', error);
+            alert('Error loading messages');
         });
 }
 
@@ -463,7 +512,10 @@ function updateMessageStatus(id, status) {
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ status })
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to update message status');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadMessages();
@@ -471,18 +523,25 @@ function updateMessageStatus(id, status) {
         } else {
             alert("Error updating message status");
         }
+    })
+    .catch(error => {
+        console.error('Error updating message status:', error);
+        alert("Error updating message status");
     });
 }
 
 function deleteMessage(id) {
     if (!confirm("Are you sure you want to delete this message?")) return;
-    const token = localStorage.getItem("token");
 
+    const token = localStorage.getItem("token");
     fetch(`${API_BASE}/api/messages/${id}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to delete message');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadMessages();
@@ -490,20 +549,31 @@ function deleteMessage(id) {
         } else {
             alert("Error deleting message");
         }
+    })
+    .catch(error => {
+        console.error('Error deleting message:', error);
+        alert("Error deleting message");
     });
 }
 
 // Load customers
 function loadCustomers() {
     const token = localStorage.getItem("token");
-    fetch("${API_BASE}/api/customers", {
+    fetch(`${API_BASE}/api/customers`, {
         headers: { "Authorization": `Bearer ${token}` }
     })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load customers');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 renderCustomersTable(data.customers);
             }
+        })
+        .catch(error => {
+            console.error('Error loading customers:', error);
+            alert('Error loading customers');
         });
 }
 
@@ -537,7 +607,10 @@ function deleteCustomer(id) {
             "Authorization": `Bearer ${token}`
         }
     })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error('Failed to delete customer');
+        return res.json();
+    })
     .then(data => {
         if (data.success) {
             loadCustomers();
@@ -545,52 +618,87 @@ function deleteCustomer(id) {
         } else {
             alert("Error deleting customer: " + data.message);
         }
+    })
+    .catch(error => {
+        console.error('Error deleting customer:', error);
+        alert("Error deleting customer");
     });
 }
 
 // Load dashboard statistics
 function loadDashboardStats() {
     // Load total products (public)
-    fetch("${API_BASE}/api/products?limit=1")
-        .then(res => res.json())
+    fetch(`${API_BASE}/api/products?limit=1`)
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load total products');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 document.getElementById("totalProducts").textContent = data.total;
             }
+        })
+        .catch(error => {
+            console.error('Error loading total products:', error);
+            alert('Error loading total products');
         });
 
     const token = localStorage.getItem("token");
 
     // Load total orders (admin)
-    fetch("${API_BASE}/api/orders", {
+    fetch(`${API_BASE}/api/orders`, {
         headers: { "Authorization": `Bearer ${token}` }
     })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load total orders');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 document.getElementById("totalOrders").textContent = data.orders.length;
             }
+        })
+        .catch(error => {
+
+            console.error('Error loading total orders:', error);
+
+            alert('Error loading total orders');
+
         });
 
     // Load total customers (admin)
-    fetch("${API_BASE}/api/customers", {
+    fetch(`${API_BASE}/api/customers`, {
         headers: { "Authorization": `Bearer ${token}` }
     })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load total customers');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 document.getElementById("totalCustomers").textContent = data.customers.length;
             }
+        })
+        .catch(error => {
+            console.error('Error loading total customers:', error);
+            alert('Error loading total customers');
         });
 
     // Load total messages (admin)
-    fetch("${API_BASE}/api/messages", {
+    fetch(`${API_BASE}/api/messages`, {
         headers: { "Authorization": `Bearer ${token}` }
     })
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Failed to load total messages');
+            return res.json();
+        })
         .then(data => {
             if (data.success) {
                 document.getElementById("totalMessages").textContent = data.messages.length;
             }
+        })
+        .catch(error => {
+            console.error('Error loading total messages:', error);
+            alert('Error loading total messages');
         });
 }

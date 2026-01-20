@@ -1266,15 +1266,18 @@ transform: translateY(0);
     list-style: none;
 }
 
-.admin-menu li {
+.admin-menu li,.btn-logout{
     padding: 12px 10px;
     cursor: pointer;
     border-radius: 6px;
     margin-bottom: 8px;
+    border: none;
+    background-color: #111827;
+    color: var(--white);
 }
 
 .admin-menu li:hover,
-.admin-menu li.active {
+.admin-menu li.active ,.btn-logout:hover{
     background: #10b981;
 }
 
@@ -2219,7 +2222,7 @@ grid-template-columns: 1fr;
 .stats-banner {
     background: var(--text-dark);
     color: var(--white);
-    padding: 60px 20px;
+    padding: 20px 20px;
 }
 
 .stats-container {
@@ -2264,7 +2267,6 @@ grid-template-columns: 1fr;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 80px;
-    margin-bottom: 100px;
 }
 
 .content-block h2 {
@@ -2297,7 +2299,7 @@ grid-template-columns: 1fr;
 .services-section {
     background: var(--secondary-color);
     padding: 100px 20px;
-    margin: 100px 0;
+    margin-bottom: 50px;
 }
 
 .services-container {
@@ -2315,7 +2317,7 @@ grid-template-columns: 1fr;
 
 .services-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 30px;
 }
 
@@ -2371,7 +2373,7 @@ grid-template-columns: 1fr;
 .vision-mission {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px 100px;
+    padding: 0 20px 50px;
 }
 
 .vm-grid {

@@ -46,7 +46,7 @@ async function resolveCategorySlug(categoryId) {
     return new Promise((resolve, reject) => {
         db.query('SELECT name FROM categories WHERE id = ?', [categoryId], (err, rows) => {
             if (err) return reject(err);
-            if (!rows || rows.length === 0) return resolve('uncategorized');
+            if (!rows || rows.length === 0) return reject(new Error('Category not found'));
             resolve(slugify(rows[0].name));
         });
     });
@@ -120,9 +120,14 @@ router.get("/products", (req, res) => {
 
 // GET CATEGORIES
 router.get("/categories", (req, res) => {
+    console.log('Request to /api/categories received');
     const sql = "SELECT * FROM categories";
     db.query(sql, (err, results) => {
-        if (err) return res.json({ success: false, message: "Failed to retrieve categories" });
+        if (err) {
+            console.error('Database error in /categories:', err);
+            return res.json({ success: false, message: "Failed to retrieve categories" });
+        }
+        console.log(`Returning ${results.length} categories`);
         res.json({ success: true, categories: results });
     });
 });
@@ -130,8 +135,11 @@ router.get("/categories", (req, res) => {
 // ADD PRODUCT (admin, multipart)
 router.post("/products", authenticateToken, requireAdmin, upload.single('image'), async (req, res) => {
     try {
-        const { name, price, category, description = '', stock = 0, status = 'active', sku = '' } = req.body;
+        console.log('req.body:', req.body);
+        console.log('req.file:', req.file ? 'present' : 'not present');
+        const { name, price, category_id: category } = req.body;
         if (!name || !price || !category) {
+            console.log('Missing required fields: name:', !!name, 'price:', !!price, 'category:', !!category);
             return res.json({ success: false, message: 'Fill required fields' });
         }
         let imagePath = '';
@@ -144,11 +152,11 @@ router.post("/products", authenticateToken, requireAdmin, upload.single('image')
             const filename = writeImageBuffer(req.file.buffer, destDir, name, req.file.originalname);
             imagePath = `/assets/products/${slug}/${filename}`.replaceAll('\\', '/');
         }
-        const sql = "INSERT INTO products (name, price, image, category, description, stock, status, sku) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        db.query(sql, [name, price, imagePath, category, description, Number(stock), status, sku], (err, result) => {
+        const sql = "INSERT INTO products (name, price, image, category) VALUES (?, ?, ?, ?)";
+        db.query(sql, [name, price, imagePath, category], (err, result) => {
             if (err) return res.json({ success: false, message: 'Failed to add product' });
             const io = req.app.get('io');
-            io.emit('productAdded', { id: result.insertId, name, price, image: imagePath, category, description, stock, status, sku });
+            io.emit('productAdded', { id: result.insertId, name, price, image: imagePath, category });
             res.json({ success: true, message: 'Product added', id: result.insertId });
         });
     } catch (e) {
@@ -161,7 +169,7 @@ router.post("/products", authenticateToken, requireAdmin, upload.single('image')
 router.put("/products/:id", authenticateToken, requireAdmin, upload.single('image'), async (req, res) => {
     try {
         const { id } = req.params;
-        const { name, price, category, description = '', stock = 0, status = 'active', sku = '' } = req.body;
+        const { name, price, category_id: category } = req.body;
         if (!name || !price || !category) {
             return res.json({ success: false, message: 'Fill required fields' });
         }
@@ -180,16 +188,16 @@ router.put("/products/:id", authenticateToken, requireAdmin, upload.single('imag
         let sql;
         let params;
         if (imagePath) {
-            sql = "UPDATE products SET name = ?, price = ?, image = ?, category = ?, description = ?, stock = ?, status = ?, sku = ? WHERE id = ?";
-            params = [name, price, imagePath, category, description, Number(stock), status, sku, id];
+            sql = "UPDATE products SET name = ?, price = ?, image = ?, category = ? WHERE id = ?";
+            params = [name, price, imagePath, category, id];
         } else {
-            sql = "UPDATE products SET name = ?, price = ?, category = ?, description = ?, stock = ?, status = ?, sku = ? WHERE id = ?";
-            params = [name, price, category, description, Number(stock), status, sku, id];
+            sql = "UPDATE products SET name = ?, price = ?, category = ? WHERE id = ?";
+            params = [name, price, category, id];
         }
         db.query(sql, params, (err) => {
             if (err) return res.json({ success: false, message: 'Failed to update product' });
             const io = req.app.get('io');
-            io.emit('productUpdated', { id, name, price, image: imagePath, category, description, stock, status, sku });
+            io.emit('productUpdated', { id, name, price, image: imagePath, category });
             res.json({ success: true, message: 'Product updated' });
         });
     } catch (e) {

@@ -90,7 +90,12 @@ const createServerWithIo = (port) => {
 
     // Make io available to routes
     app.set('io', io);
-    
+
+    // Log route mounting
+    console.log('Routes mounted:');
+    console.log('- /api/auth');
+    console.log('- /api (products, orders, messages, customers, cart)');
+
     server.listen(port, '0.0.0.0', () => console.log(`Server running on port ${port}`));
 };
 
