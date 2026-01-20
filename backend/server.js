@@ -1,19 +1,17 @@
 import express from "express";
 import cors from "cors";
 import path from "node:path";
-import { fileURLToPath } from 'url';
+import { fileURLToPath } from 'node:url';
 import http from "node:http";
 import { Server as SocketIo } from "socket.io";
 import cookieParser from 'cookie-parser';
 import 'dotenv/config';
-import db from "./db.js";
 import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
 import orderRoutes from "./routes/orders.js";
 import messageRoutes from "./routes/messages.js";
 import customerRoutes from "./routes/customers.js";
 import cartRoutes from "./routes/cart.js";
-import { authenticateToken } from "./middleware/auth.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,16 +40,9 @@ function rateLimit(maxRequests, windowMs) {
 
 const app = express();
 
-// CORS configuration - restrict to specific origins
-const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : ['http://localhost:3000', 'http://127.0.0.1:3000'];
+// CORS configuration - allow all origins for development
 app.use(cors({
-    origin: function (origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error('Not allowed by CORS'));
-        }
-    },
+    origin: '*',
     credentials: true
 }));
 app.use(cookieParser());
@@ -83,7 +74,7 @@ const createServerWithIo = (port) => {
     const server = http.createServer(app);
     const io = new SocketIo(server, {
         cors: {
-            origin: allowedOrigins,
+            origin: '*',
             methods: ["GET", "POST", "PUT", "DELETE"],
             credentials: true
         }
@@ -99,8 +90,8 @@ const createServerWithIo = (port) => {
 
     // Make io available to routes
     app.set('io', io);
-
-    server.listen(port, () => console.log(`Server running on port ${port}`));
+    
+    server.listen(port, '0.0.0.0', () => console.log(`Server running on port ${port}`));
 };
 
 // Auto-detect available port starting at 3000

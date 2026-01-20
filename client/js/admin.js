@@ -4,6 +4,8 @@ let editingProductId = null;
 let currentPage = 1;
 let totalPages = 1;
 
+const API_BASE = globalThis.location.origin;
+
 document.addEventListener("DOMContentLoaded", () => {
     // Ensure dashboard is shown on load
     showSection('dashboard');
@@ -30,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadCustomers();
 
     // Socket.io for real-time updates
-    const socket = io('http://localhost:3000');
+    const socket = io(`${API_BASE}`);
 
     socket.on('orderUpdated', (data) => {
         console.log('Order updated:', data);
@@ -86,7 +88,7 @@ function logout() {
 }
 
 function loadCategories() {
-    fetch("http://localhost:3000/api/categories")
+    fetch("${API_BASE}/api/categories")
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -108,7 +110,7 @@ function populateCategorySelect() {
 }
 
 function loadProducts(page = 1) {
-    fetch(`http://localhost:3000/api/products?page=${page}&limit=10`)
+    fetch(`${API_BASE}/api/products?page=${page}&limit=10`)
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -207,7 +209,7 @@ function addProduct() {
         fd.append('image', imageInput.files[0]);
     }
 
-    fetch("http://localhost:3000/api/products", {
+    fetch("${API_BASE}/api/products", {
         method: "POST",
         headers: { "Authorization": `Bearer ${token}` },
         body: fd
@@ -268,7 +270,7 @@ function updateProduct() {
         fd.append('image', imageInput.files[0]);
     }
 
-    fetch(`http://localhost:3000/api/products/${editingProductId}`, {
+    fetch(`${API_BASE}/api/products/${editingProductId}`, {
         method: "PUT",
         headers: { "Authorization": `Bearer ${token}` },
         body: fd
@@ -290,7 +292,7 @@ function deleteProduct(id) {
     if (!confirm("Are you sure you want to delete this product?")) return;
     const token = localStorage.getItem("token");
 
-    fetch(`http://localhost:3000/api/products/${id}`, {
+    fetch(`${API_BASE}/api/products/${id}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
     })
@@ -339,7 +341,7 @@ function showSection(sectionName) {
 // Load orders
 function loadOrders() {
     const token = localStorage.getItem("token");
-    fetch("http://localhost:3000/api/orders", {
+    fetch("${API_BASE}/api/orders", {
         headers: { "Authorization": `Bearer ${token}` }
     })
         .then(res => res.json())
@@ -378,7 +380,7 @@ function renderOrdersTable(orders) {
 
 function updateOrderStatus(id, status) {
     const token = localStorage.getItem("token");
-    fetch(`http://localhost:3000/api/orders/${id}`, {
+    fetch(`${API_BASE}/api/orders/${id}`, {
         method: "PUT",
         headers: {
             "Content-Type": "application/json",
@@ -401,7 +403,7 @@ function removeOrder(id) {
     if (!confirm("Are you sure you want to remove this completed order?")) return;
 
     const token = localStorage.getItem("token");
-    fetch(`http://localhost:3000/api/orders/${id}`, {
+    fetch(`${API_BASE}/api/orders/${id}`, {
         method: "DELETE",
         headers: {
             "Authorization": `Bearer ${token}`
@@ -421,7 +423,7 @@ function removeOrder(id) {
 // Load messages
 function loadMessages() {
     const token = localStorage.getItem("token");
-    fetch("http://localhost:3000/api/messages", {
+    fetch("${API_BASE}/api/messages", {
         headers: { "Authorization": `Bearer ${token}` }
     })
         .then(res => res.json())
@@ -456,7 +458,7 @@ function renderMessages(messages) {
 
 function updateMessageStatus(id, status) {
     const token = localStorage.getItem("token");
-    fetch(`http://localhost:3000/api/messages/${id}`, {
+    fetch(`${API_BASE}/api/messages/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
         body: JSON.stringify({ status })
@@ -476,7 +478,7 @@ function deleteMessage(id) {
     if (!confirm("Are you sure you want to delete this message?")) return;
     const token = localStorage.getItem("token");
 
-    fetch(`http://localhost:3000/api/messages/${id}`, {
+    fetch(`${API_BASE}/api/messages/${id}`, {
         method: "DELETE",
         headers: { "Authorization": `Bearer ${token}` }
     })
@@ -494,7 +496,7 @@ function deleteMessage(id) {
 // Load customers
 function loadCustomers() {
     const token = localStorage.getItem("token");
-    fetch("http://localhost:3000/api/customers", {
+    fetch("${API_BASE}/api/customers", {
         headers: { "Authorization": `Bearer ${token}` }
     })
         .then(res => res.json())
@@ -529,7 +531,7 @@ function deleteCustomer(id) {
     if (!confirm("Are you sure you want to delete this customer?")) return;
 
     const token = localStorage.getItem("token");
-    fetch(`http://localhost:3000/api/customers/${id}`, {
+    fetch(`${API_BASE}/api/customers/${id}`, {
         method: "DELETE",
         headers: {
             "Authorization": `Bearer ${token}`
@@ -549,7 +551,7 @@ function deleteCustomer(id) {
 // Load dashboard statistics
 function loadDashboardStats() {
     // Load total products (public)
-    fetch("http://localhost:3000/api/products?limit=1")
+    fetch("${API_BASE}/api/products?limit=1")
         .then(res => res.json())
         .then(data => {
             if (data.success) {
@@ -560,7 +562,7 @@ function loadDashboardStats() {
     const token = localStorage.getItem("token");
 
     // Load total orders (admin)
-    fetch("http://localhost:3000/api/orders", {
+    fetch("${API_BASE}/api/orders", {
         headers: { "Authorization": `Bearer ${token}` }
     })
         .then(res => res.json())
@@ -571,7 +573,7 @@ function loadDashboardStats() {
         });
 
     // Load total customers (admin)
-    fetch("http://localhost:3000/api/customers", {
+    fetch("${API_BASE}/api/customers", {
         headers: { "Authorization": `Bearer ${token}` }
     })
         .then(res => res.json())
@@ -582,7 +584,7 @@ function loadDashboardStats() {
         });
 
     // Load total messages (admin)
-    fetch("http://localhost:3000/api/messages", {
+    fetch("${API_BASE}/api/messages", {
         headers: { "Authorization": `Bearer ${token}` }
     })
         .then(res => res.json())

@@ -1,9 +1,9 @@
-const API_BASE = window.API_BASE || window.location.origin;
+const API_BASE = globalThis.API_BASE || `http://${globalThis.location.hostname}:3000`;
 
 document.addEventListener("DOMContentLoaded", function () {
     const user = JSON.parse(localStorage.getItem("loggedUser"));
     if (!user) {
-        window.location.href = "index.html";
+        globalThis.location.href = "index.html";
         return;
     }
     updateLoginUI();
@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const menuItems = document.querySelectorAll(".account-menu li");
     menuItems.forEach(item => {
         item.addEventListener("click", function() {
-            const sectionId = this.getAttribute("data-section");
+            const sectionId = this.dataset.sectionId;
             showSection(sectionId);
         });
     });
@@ -34,7 +34,7 @@ function showSection(sectionId) {
     document.querySelector(`[data-section="${sectionId}"]`).classList.add("active");
 }
 
-function showService(serviceId) {
+function showService(serviceId, e) {
     const services = document.querySelectorAll(".service-section");
     services.forEach(sec => {
         sec.classList.remove("active");
@@ -44,7 +44,7 @@ function showService(serviceId) {
     tabs.forEach(tab => {
         tab.classList.remove("active");
     });
-    event.target.classList.add("active");
+    e.target.classList.add("active");
 }
 
 function loadProfile() {
@@ -139,10 +139,10 @@ function switchToViewMode() {
 function handleMyAccountClick() {
     const user = JSON.parse(localStorage.getItem("loggedUser"));
     if (user) {
-        window.location.href = "my-account.html";
+        globalThis.location.href = "my-account.html";
     } else {
         // Since this is my-account page, redirect to index if not logged in
-        window.location.href = "index.html";
+        globalThis.location.href = "index.html";
     }
 }
 
@@ -207,7 +207,7 @@ function displayOrders(orders) {
                 ${itemsHtml}
                 <p><strong>Total: Rs. ${total}</strong></p>
             </div>
-            ${order.status !== 'ready' ? `<button class="btn btn-danger" onclick="cancelOrder(${order.id})">Cancel Order</button>` : ''}
+            ${order.status == 'ready' ? `<button class="btn btn-danger" onclick="cancelOrder(${order.id})">Cancel Order</button>` : ''}
         `;
         container.appendChild(orderDiv);
     });
@@ -325,5 +325,5 @@ function showLogoutConfirm() {
 function logout() {
     localStorage.removeItem("loggedUser");
     localStorage.removeItem("token");
-    window.location.href = "index.html";
+    globalThis.location.href = "index.html";
 }

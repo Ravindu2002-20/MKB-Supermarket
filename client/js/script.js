@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // API base for all requests (handles dynamic port)
-const API_BASE = globalThis.API_BASE || globalThis.location.origin;
+const API_BASE = globalThis.API_BASE || `http://${globalThis.location.hostname}:3000`;
 
 /* section switching */
 function showSection(sectionId) {
