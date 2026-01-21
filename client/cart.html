@@ -314,29 +314,46 @@ document.addEventListener('DOMContentLoaded', function() {
     updateCartDisplay();
 
     // Set order type from localStorage
-    const orderType = localStorage.getItem('orderType') || 'delivery';
-    const orderTypeRadio = document.querySelector(`input[name="orderType"][value="${orderType}"]`);
-    if (orderTypeRadio) orderTypeRadio.checked = true;
+    try {
+        const orderType = localStorage.getItem('orderType') || 'delivery';
+        const orderTypeRadio = document.querySelector(`input[name="orderType"][value="${orderType}"]`);
+        if (orderTypeRadio) orderTypeRadio.checked = true;
 
-    // Add event listeners for order type change
-    document.querySelectorAll('input[name="orderType"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            localStorage.setItem('orderType', this.value);
+        // Add event listeners for order type change
+        document.querySelectorAll('input[name="orderType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                try {
+                    localStorage.setItem('orderType', this.value);
+                } catch (e) {
+                    console.error('Error setting order type:', e);
+                }
+            });
         });
-    });
+    } catch (e) {
+        console.error('Error loading order type:', e);
+    }
 });
 
 // Cart functions
 function loadCart() {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    console.log('loadCart called on cart page');
+    let cart = [];
+    try {
+        cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    } catch (e) {
+        console.error('Error loading cart:', e);
+        cart = [];
+    }
     const cartItems = document.getElementById('cartItems');
     const cartSummary = document.getElementById('cartSummary');
 
     if (cart.length === 0) {
+        console.log('Cart is empty, hiding summary');
         cartItems.innerHTML = '<p class="empty-cart">Your cart is empty. <a href="products.html">Continue shopping</a></p>';
         cartSummary.style.display = 'none';
         return;
     }
+    console.log('Cart has items, showing summary and rendering items');
 
     cartSummary.style.display = 'block';
     let html = '';
@@ -352,7 +369,7 @@ function loadCart() {
                     <h4>${item.name}</h4>
                     <p>Rs. ${item.price.toFixed(2)}</p>
                     <div class="quantity-controls">
-                        <button onclick="updateQuantity(${index}, ${item.quantity - 1})">-</button>
+                        <button onclick="updateQuantity(${index}, ${item.quantity - 1})" ${item.quantity === 1 ? 'disabled' : ''}>-</button>
                         <span>${item.quantity}</span>
                         <button onclick="updateQuantity(${index}, ${item.quantity + 1})">+</button>
                     </div>
@@ -373,37 +390,58 @@ function loadCart() {
 }
 
 function updateQuantity(index, newQuantity) {
-    if (newQuantity < 1) return;
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    cart[index].quantity = newQuantity;
-    localStorage.setItem('cart', JSON.stringify(cart));
-    loadCart();
-    updateCartDisplay();
+    console.log('updateQuantity called with index:', index, 'newQuantity:', newQuantity);
+    if (newQuantity < 1) {
+        console.log('newQuantity < 1, returning without update');
+        return;
+    }
+    try {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart[index].quantity = newQuantity;
+        localStorage.setItem('cart', JSON.stringify(cart));
+        console.log('Updated cart, calling loadCart');
+        loadCart();
+    } catch (e) {
+        console.error('Error updating quantity:', e);
+    }
 }
 
 function removeFromCart(index) {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    cart.splice(index, 1);
-    localStorage.setItem('cart', JSON.stringify(cart));
-    loadCart();
-    updateCartDisplay();
+    console.log('removeFromCart called with index:', index);
+    try {
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        cart.splice(index, 1);
+        localStorage.setItem('cart', JSON.stringify(cart));
+        console.log('Removed item, calling loadCart');
+        loadCart();
+    } catch (e) {
+        console.error('Error removing from cart:', e);
+    }
 }
 
 function proceedToCheckout() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        showLogin();
-        return;
-    }
-    document.getElementById('checkoutModal').style.display = 'block';
-    const orderType = localStorage.getItem('orderType') || 'delivery';
-    const modalOrderTypeRadio = document.querySelector(`#checkoutModal input[name="orderType"][value="${orderType}"]`);
-    if (modalOrderTypeRadio) modalOrderTypeRadio.checked = true;
-    document.querySelectorAll('#checkoutModal input[name="orderType"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            localStorage.setItem('orderType', this.value);
+    try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            showLogin();
+            return;
+        }
+        document.getElementById('checkoutModal').style.display = 'block';
+        const orderType = localStorage.getItem('orderType') || 'delivery';
+        const modalOrderTypeRadio = document.querySelector(`#checkoutModal input[name="orderType"][value="${orderType}"]`);
+        if (modalOrderTypeRadio) modalOrderTypeRadio.checked = true;
+        document.querySelectorAll('#checkoutModal input[name="orderType"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                try {
+                    localStorage.setItem('orderType', this.value);
+                } catch (e) {
+                    console.error('Error setting order type in modal:', e);
+                }
+            });
         });
-    });
+    } catch (e) {
+        console.error('Error in proceedToCheckout:', e);
+    }
 }
 
 function closeCheckout() {
@@ -432,48 +470,57 @@ function populateOrderConfirmation(cart, orderType) {
 
 function handleCheckout(event) {
     event.preventDefault();
-    const token = localStorage.getItem('token');
-    if (!token) {
-        showLogin();
-        return;
-    }
-
-    const formData = new FormData(event.target);
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-
-    const orderData = {
-        order_type: formData.get('orderType') || 'delivery',
-        payment_method: formData.get('paymentMethod'),
-        address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
-        contact_phone: formData.get('contact_phone'),
-        items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
-    };
-
-    fetch('/api/orders', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(orderData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-            const orderType = formData.get('orderType') || 'delivery';
-            localStorage.removeItem('cart');
-            updateCartDisplay();
-            populateOrderConfirmation(cart, orderType);
-            document.getElementById('orderConfirmationModal').style.display = 'block';
-        } else {
-            showErrorMessage('checkoutMessage', data.message);
+    try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            showLogin();
+            return;
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showErrorMessage('checkoutMessage', 'Error placing order. Please try again.');
-    });
+
+        const formData = new FormData(event.target);
+        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+        const orderData = {
+            order_type: formData.get('orderType') || 'delivery',
+            payment_method: formData.get('paymentMethod'),
+            address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
+            contact_phone: formData.get('contact_phone'),
+            items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
+        };
+
+        fetch('/api/orders', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(orderData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                try {
+                    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                    const orderType = formData.get('orderType') || 'delivery';
+                    localStorage.removeItem('cart');
+                    updateCartDisplay();
+                    populateOrderConfirmation(cart, orderType);
+                    document.getElementById('orderConfirmationModal').style.display = 'block';
+                } catch (e) {
+                    console.error('Error after successful order:', e);
+                }
+            } else {
+                showErrorMessage('checkoutMessage', data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showErrorMessage('checkoutMessage', 'Error placing order. Please try again.');
+        });
+    } catch (e) {
+        console.error('Error in handleCheckout:', e);
+        showErrorMessage('checkoutMessage', 'Error processing checkout. Please try again.');
+    }
 }
 </script>
 

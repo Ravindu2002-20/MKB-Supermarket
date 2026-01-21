@@ -791,6 +791,14 @@ margin-bottom: 8px;
 font-weight: 500;
 }
 
+/* Order type radio buttons - horizontal layout */
+.order-type-section .form-group label,
+.checkout-section .form-group div label {
+display: inline;
+margin-right: 16px;
+margin-bottom: 0;
+}
+
 .form-group input,
 .form-group textarea {
 width: 100%;
@@ -1922,7 +1930,7 @@ grid-template-columns: 1fr;
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 32px;
-    margin-top: 32px;
+    margin-bottom: 32px;
 }
 
 .cart-items {

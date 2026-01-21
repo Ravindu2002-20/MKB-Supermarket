@@ -5,6 +5,10 @@ import multer from 'multer';
 import path from 'node:path';
 import fs from 'node:fs';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
+import { fileURLToPath } from 'node:url';
+import { dirname } from 'node:path';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 function slugify(name) {
     return String(name || '')
@@ -120,14 +124,12 @@ router.get("/products", (req, res) => {
 
 // GET CATEGORIES
 router.get("/categories", (req, res) => {
-    console.log('Request to /api/categories received');
     const sql = "SELECT * FROM categories";
     db.query(sql, (err, results) => {
         if (err) {
             console.error('Database error in /categories:', err);
             return res.json({ success: false, message: "Failed to retrieve categories" });
         }
-        console.log(`Returning ${results.length} categories`);
         res.json({ success: true, categories: results });
     });
 });

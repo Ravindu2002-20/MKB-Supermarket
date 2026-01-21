@@ -179,41 +179,60 @@ function toggleCart() {
     cartSidebar.classList.toggle("active");
 }
 
-function addToCart(id, name, price) {
+function addToCart(id, name, price, image = '') {
     let cart = JSON.parse(localStorage.getItem("cart")) || [];
     const existing = cart.find(item => item.id === id);
 
     if (existing) {
         existing.quantity += 1;
+        if (!existing.image) existing.image = image;
     } else {
-        cart.push({ id, name, price, quantity: 1 });
+        cart.push({ id, name, price, quantity: 1, image });
     }
 
     localStorage.setItem("cart", JSON.stringify(cart));
     updateCartDisplay();
 }
 
+function removeFromCart(index) {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    if (index >= 0 && index < cart.length) {
+        cart.splice(index, 1);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartDisplay();
+    }
+}
+
 function updateCartDisplay() {
+    console.log('updateCartDisplay called, pathname:', globalThis.location.pathname);
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
     const cartBody = document.getElementById("cartItems");
     const totalElement = document.getElementById("cartTotal");
     const badge = document.getElementById("cartBadge");
 
-    if (!cartBody) return;
+    if (!cartBody) {
+        console.log('cartBody not found, returning');
+        return;
+    }
+    console.log('updateCartDisplay: overwriting cartItems with cart preview');
 
     cartBody.innerHTML = "";
     let total = 0;
     let count = 0;
 
-    cart.forEach(item => {
+    cart.forEach((item, index) => {
         total += item.price * item.quantity;
         count += item.quantity;
 
         const row = document.createElement("div");
         row.className = "cart-item";
         row.innerHTML = `
-            <p>${item.name} (x${item.quantity})</p>
-            <p>Rs. ${item.price * item.quantity}</p>
+            <img src="${item.image || 'assets/default.jpg'}" alt="${item.name}" class="cart-item-image">
+            <div class="cart-item-details">
+                <p>${item.name} (x${item.quantity})</p>
+                <p>Rs. ${item.price * item.quantity}</p>
+            </div>
+            <button onclick="removeFromCart(${index})" class="remove-btn">Remove</button>
         `;
         cartBody.appendChild(row);
     });
