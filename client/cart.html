@@ -103,13 +103,6 @@
                     <span>Total:</span>
                     <span id="total">Rs. 0.00</span>
                 </div>
-                <div class="order-type-section">
-                    <h4>Order Type</h4>
-                    <div class="form-group">
-                        <label style="display: inline;"><input type="radio" name="orderType" value="delivery" checked>Delivery</label>
-                        <label style="display: inline;"><input type="radio" name="orderType" value="pickup">Pickup</label>
-                    </div>
-                </div>
                 <button class="btn btn-primary btn-block" id="checkoutBtn" onclick="proceedToCheckout()">Proceed to Checkout</button>
             </div>
         </div>
@@ -174,64 +167,182 @@
     </footer>
 
 <!-- Checkout Modal -->
-<div class="modal" id="checkoutModal">
-    <div class="modal-content">
-        <button class="close-btn" onclick="closeCheckout()">
-            <i class="fas fa-times"></i>
-        </button>
-        <h2>Checkout</h2>
-
-        <form id="checkoutForm" onsubmit="handleCheckout(event)">
-            <div class="checkout-section">
-                <h3>Delivery Address</h3>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="street">Street Address</label>
-                        <input type="text" id="street" name="street" required>
+<div class="modal-overlay" id="checkoutModal" style="display: none;">
+    <div class="checkout-modal">
+        <div class="checkout-header">
+            <div>
+                <h2>Checkout</h2>
+                <p>Complete your order</p>
+            </div>
+            <button class="close-btn" onclick="closeCheckout()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="checkout-body">
+            <!-- Order Type Selection -->
+            <div class="order-type-selection">
+                <h3>Select Delivery Method</h3>
+                <div class="order-type-cards">
+                    <div class="order-type-card selected" data-type="delivery" onclick="selectOrderType('delivery')">
+                        <i class="fas fa-truck"></i>
+                        <span class="card-label">Home Delivery</span>
+                        <span class="card-desc">Get it delivered to your doorstep</span>
+                        <span class="card-badge">Free</span>
                     </div>
-                    <div class="form-group">
-                        <label for="city">City</label>
-                        <input type="text" id="city" name="city" required>
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="postalCode">Postal Code</label>
-                        <input type="text" id="postalCode" name="postal_code" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="contactPhone">Contact Phone</label>
-                        <input type="tel" id="contactPhone" name="contact_phone" required>
+                    <div class="order-type-card" data-type="pickup" onclick="selectOrderType('pickup')">
+                        <i class="fas fa-store"></i>
+                        <span class="card-label">Store Pickup</span>
+                        <span class="card-desc">Collect from our store</span>
                     </div>
                 </div>
             </div>
-
-            <div class="checkout-section">
-                <h3>Order Details</h3>
-                <div class="form-group">
-                    <label for="orderTypeDelivery">Order Type</label>
-                    <div>
-                        <label>
-                            <input type="radio" id="orderTypeDelivery" name="orderType" value="delivery" checked> Delivery
-                        </label>
-                        <label>
-                            <input type="radio" name="orderType" value="pickup"> Pickup
-                        </label>
-                    </div>
+            
+            <!-- Dynamic Content Area -->
+            <div id="checkoutDynamicContent">
+                <!-- Delivery Form (default) -->
+                <div id="deliveryForm" class="checkout-form-section">
+                    <h3>Delivery Address</h3>
+                    <form id="checkoutForm" onsubmit="handleCheckout(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fullName">Full Name *</label>
+                                <input type="text" id="fullName" name="fullName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="contactPhone">Phone Number *</label>
+                                <input type="tel" id="contactPhone" name="contact_phone" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="address1">Address Line 1 *</label>
+                            <input type="text" id="address1" name="address1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address2">Address Line 2 (Optional)</label>
+                            <input type="text" id="address2" name="address2">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City *</label>
+                                <input type="text" id="city" name="city" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="postalCode">Postal Code *</label>
+                                <input type="text" id="postalCode" name="postal_code" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="deliveryInstructions">Delivery Instructions (Optional)</label>
+                            <textarea id="deliveryInstructions" name="deliveryInstructions" rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Order Summary in Modal -->
+                        <div class="modal-order-summary">
+                            <h4>Order Summary</h4>
+                            <div id="modalCartItems"></div>
+                            <div class="summary-lines">
+                                <div class="summary-line">
+                                    <span>Subtotal:</span>
+                                    <span id="modalSubtotal">Rs. 0.00</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>Delivery:</span>
+                                    <span>Free</span>
+                                </div>
+                                <div class="summary-line total">
+                                    <span>Total:</span>
+                                    <span id="modalTotal">Rs. 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group terms-checkbox">
+                            <label>
+                                <input type="checkbox" id="termsCheckbox" required>
+                                I agree to Terms & Conditions
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block btn-place-order" id="placeOrderBtn">
+                            Place Order - Rs. <span id="btnTotal">0.00</span>
+                        </button>
+                    </form>
                 </div>
-                <div class="form-group">
-                    <label for="paymentMethod">Payment Method</label>
-                    <select id="paymentMethod" name="paymentMethod" required>
-                        <option value="">Select Payment Method</option>
-                        <option value="cash">Cash on Delivery</option>
-                        <option value="card">Card</option>
-                    </select>
+                
+                <!-- Pickup Form (hidden by default) -->
+                <div id="pickupForm" class="checkout-form-section" style="display: none;">
+                    <h3>Pickup Details</h3>
+                    <div class="store-info-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>MKB Supermarket - Main Branch</strong>
+                            <p>123 Main Street, Colombo 00100</p>
+                        </div>
+                    </div>
+                    <div class="store-info-card">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <p>+94 11 234 5678</p>
+                        </div>
+                    </div>
+                    <div class="store-info-card">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <p>Mon-Sat: 8:00 AM - 8:00 PM</p>
+                            <p>Sunday: 9:00 AM - 6:00 PM</p>
+                        </div>
+                    </div>
+                    
+                    <form id="pickupFormEl" onsubmit="handlePickupCheckout(event)">
+                        <div class="form-group">
+                            <label for="pickupName">Pickup Person Name *</label>
+                            <input type="text" id="pickupName" name="pickupName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickupPhone">Phone Number *</label>
+                            <input type="tel" id="pickupPhone" name="pickupPhone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pickupTime">Preferred Pickup Time (Optional)</label>
+                            <select id="pickupTime" name="pickupTime">
+                                <option value="">Select a time</option>
+                                <option value="morning">Morning (8:00 AM - 12:00 PM)</option>
+                                <option value="afternoon">Afternoon (12:00 PM - 4:00 PM)</option>
+                                <option value="evening">Evening (4:00 PM - 8:00 PM)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Order Summary in Modal -->
+                        <div class="modal-order-summary">
+                            <h4>Order Summary</h4>
+                            <div id="modalCartItemsPickup"></div>
+                            <div class="summary-lines">
+                                <div class="summary-line">
+                                    <span>Subtotal:</span>
+                                    <span id="modalSubtotalPickup">Rs. 0.00</span>
+                                </div>
+                                <div class="summary-line total">
+                                    <span>Total:</span>
+                                    <span id="modalTotalPickup">Rs. 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group terms-checkbox">
+                            <label>
+                                <input type="checkbox" id="termsCheckboxPickup" required>
+                                I agree to Terms & Conditions
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block btn-place-order" id="placeOrderBtnPickup">
+                            Place Order - Rs. <span id="btnTotalPickup">0.00</span>
+                        </button>
+                    </form>
                 </div>
             </div>
-
-            <button type="submit" class="btn btn-primary btn-block">Place Order</button>
-            <div id="checkoutMessage"></div>
-        </form>
+        </div>
     </div>
 </div>
 
@@ -407,46 +518,50 @@ function updateQuantity(index, newQuantity) {
 }
 
 function removeFromCart(index) {
-    console.log('removeFromCart called with index:', index);
-    try {
-        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        cart.splice(index, 1);
-        localStorage.setItem('cart', JSON.stringify(cart));
-        console.log('Removed item, calling loadCart');
-        loadCart();
-    } catch (e) {
-        console.error('Error removing from cart:', e);
-    }
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadCart();
+    updateCartDisplay();
 }
 
 function proceedToCheckout() {
-    try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-            showLogin();
-            return;
-        }
-        document.getElementById('checkoutModal').style.display = 'block';
-        const orderType = localStorage.getItem('orderType') || 'delivery';
-        const modalOrderTypeRadio = document.querySelector(`#checkoutModal input[name="orderType"][value="${orderType}"]`);
-        if (modalOrderTypeRadio) modalOrderTypeRadio.checked = true;
-        document.querySelectorAll('#checkoutModal input[name="orderType"]').forEach(radio => {
-            radio.addEventListener('change', function() {
-                try {
-                    localStorage.setItem('orderType', this.value);
-                } catch (e) {
-                    console.error('Error setting order type in modal:', e);
-                }
-            });
-        });
-    } catch (e) {
-        console.error('Error in proceedToCheckout:', e);
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showLogin();
+        return;
     }
+    document.getElementById('checkoutModal').style.display = 'block';
+    const orderType = localStorage.getItem('orderType') || 'delivery';
+    const modalOrderTypeRadio = document.querySelector(`#checkoutModal input[name="orderType"][value="${orderType}"]`);
+    if (modalOrderTypeRadio) modalOrderTypeRadio.checked = true;
+    document.querySelectorAll('#checkoutModal input[name="orderType"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            localStorage.setItem('orderType', this.value);
+        });
+    });
 }
 
 function closeCheckout() {
     document.getElementById('checkoutModal').style.display = 'none';
 }
+
+// Close modal on ESC key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('checkoutModal');
+        if (modal && modal.style.display === 'flex') {
+            closeCheckout();
+        }
+    }
+});
+
+// Close modal on backdrop click
+document.getElementById('checkoutModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeCheckout();
+    }
+});
 
 function closeOrderConfirmation() {
     document.getElementById('orderConfirmationModal').style.display = 'none';
@@ -468,7 +583,7 @@ function populateOrderConfirmation(cart, orderType) {
     `;
 }
 
-function handleCheckout(event) {
+function handleCheckout(event, orderTypeOverride) {
     event.preventDefault();
     try {
         const token = localStorage.getItem('token');
@@ -477,50 +592,42 @@ function handleCheckout(event) {
             return;
         }
 
-        const formData = new FormData(event.target);
-        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const formData = new FormData(event.target);
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
-        const orderData = {
-            order_type: formData.get('orderType') || 'delivery',
-            payment_method: formData.get('paymentMethod'),
-            address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
-            contact_phone: formData.get('contact_phone'),
-            items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
-        };
+    const orderData = {
+        order_type: formData.get('orderType') || 'delivery',
+        payment_method: formData.get('paymentMethod'),
+        address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
+        contact_phone: formData.get('contact_phone'),
+        items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
+    };
 
-        fetch('/api/orders', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(orderData)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                try {
-                    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-                    const orderType = formData.get('orderType') || 'delivery';
-                    localStorage.removeItem('cart');
-                    updateCartDisplay();
-                    populateOrderConfirmation(cart, orderType);
-                    document.getElementById('orderConfirmationModal').style.display = 'block';
-                } catch (e) {
-                    console.error('Error after successful order:', e);
-                }
-            } else {
-                showErrorMessage('checkoutMessage', data.message);
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showErrorMessage('checkoutMessage', 'Error placing order. Please try again.');
-        });
-    } catch (e) {
-        console.error('Error in handleCheckout:', e);
-        showErrorMessage('checkoutMessage', 'Error processing checkout. Please try again.');
-    }
+    fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(orderData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const orderType = formData.get('orderType') || 'delivery';
+            localStorage.removeItem('cart');
+            updateCartDisplay();
+            populateOrderConfirmation(cart, orderType);
+            document.getElementById('orderConfirmationModal').style.display = 'block';
+        } else {
+            showErrorMessage('checkoutMessage', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showErrorMessage('checkoutMessage', 'Error placing order. Please try again.');
+    });
 }
 </script>
 

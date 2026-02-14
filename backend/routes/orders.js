@@ -18,12 +18,10 @@ const processOrder = (order) => {
     }
 };
 
-// Helper function to insert order items and update stock
+// Helper function to insert order items (no stock update)
 const insertOrderItems = async (orderId, normalizedItems, db) => {
     const insertPromises = normalizedItems.map(item => queryAsync("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)", [orderId, item[1], item[2], item[3]]));
     await Promise.all(insertPromises);
-    const updatePromises = normalizedItems.map(item => queryAsync('UPDATE products SET stock = stock - ? WHERE id = ?', [item[2], item[1]]));
-    await Promise.all(updatePromises);
 };
 
 // Helper function to delete order and items
@@ -65,23 +63,22 @@ const validateOrderInput = (body) => {
     return null;
 };
 
-// Helper function to process items and calculate total
+// Helper function to process items and calculate total (no stock check)
 const processItemsAndCalculateTotal = async (items) => {
     const productIds = items.map(i => i.id);
     if (productIds.length === 0) throw new Error('No items');
 
     const placeholders = productIds.map(() => '?').join(',');
-    const priceStockSql = `SELECT id, price, stock FROM products WHERE id IN (${placeholders})`;
+    const priceSql = `SELECT id, price FROM products WHERE id IN (${placeholders})`;
 
-    const rows = await queryAsync(priceStockSql, productIds);
-    const productMap = new Map(rows.map(r => [r.id, { price: Number(r.price), stock: Number(r.stock) }]));
+    const rows = await queryAsync(priceSql, productIds);
+    const productMap = new Map(rows.map(r => [r.id, { price: Number(r.price) }]));
     let total_price = 0;
     const normalizedItems = [];
     for (const item of items) {
         const product = productMap.get(item.id);
         if (!product) throw new Error(`Invalid product id ${item.id}`);
         const qty = Number(item.quantity || 1);
-        if (product.stock < qty) throw new Error(`Insufficient stock for product ${item.id}`);
         total_price += product.price * qty;
         normalizedItems.push([null, item.id, qty, product.price]);
     }

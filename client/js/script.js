@@ -180,13 +180,16 @@ function toggleCart() {
 }
 
 function addToCart(id, name, price, image = '') {
+function addToCart(id, name, price, image = '') {
     let cart = JSON.parse(localStorage.getItem("cart")) || [];
     const existing = cart.find(item => item.id === id);
 
     if (existing) {
         existing.quantity += 1;
         if (!existing.image) existing.image = image;
+        if (!existing.image) existing.image = image;
     } else {
+        cart.push({ id, name, price, quantity: 1, image });
         cart.push({ id, name, price, quantity: 1, image });
     }
 
@@ -195,15 +198,30 @@ function addToCart(id, name, price, image = '') {
 }
 
 function removeFromCart(index) {
+    // Skip if we're on the full cart page - let cart.html handle it
+    if (globalThis.location.pathname.includes('/cart.html') || globalThis.location.pathname === '/cart.html') {
+        return;
+    }
     let cart = JSON.parse(localStorage.getItem("cart")) || [];
     if (index >= 0 && index < cart.length) {
         cart.splice(index, 1);
         localStorage.setItem("cart", JSON.stringify(cart));
         updateCartDisplay();
+        // Also update header badge
+        const badge = document.getElementById('cartBadge');
+        if (badge) {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.textContent = count;
+            badge.style.display = count > 0 ? 'flex' : 'none';
+        }
     }
 }
 
 function updateCartDisplay() {
+    // Skip if we're on the full cart page - let loadCart() handle it
+    if (globalThis.location.pathname.includes('/cart.html') || globalThis.location.pathname === '/cart.html') {
+        return;
+    }
     console.log('updateCartDisplay called, pathname:', globalThis.location.pathname);
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
     const cartBody = document.getElementById("cartItems");
@@ -215,11 +233,17 @@ function updateCartDisplay() {
         return;
     }
     console.log('updateCartDisplay: overwriting cartItems with cart preview');
+    if (!cartBody) {
+        console.log('cartBody not found, returning');
+        return;
+    }
+    console.log('updateCartDisplay: overwriting cartItems with cart preview');
 
     cartBody.innerHTML = "";
     let total = 0;
     let count = 0;
 
+    cart.forEach((item, index) => {
     cart.forEach((item, index) => {
         total += item.price * item.quantity;
         count += item.quantity;
@@ -227,6 +251,12 @@ function updateCartDisplay() {
         const row = document.createElement("div");
         row.className = "cart-item";
         row.innerHTML = `
+            <img src="${item.image || 'assets/default.jpg'}" alt="${item.name}" class="cart-item-image">
+            <div class="cart-item-details">
+                <p>${item.name} (x${item.quantity})</p>
+                <p>Rs. ${item.price * item.quantity}</p>
+            </div>
+            <button onclick="removeFromCart(${index})" class="remove-btn">Remove</button>
             <img src="${item.image || 'assets/default.jpg'}" alt="${item.name}" class="cart-item-image">
             <div class="cart-item-details">
                 <p>${item.name} (x${item.quantity})</p>
@@ -290,7 +320,7 @@ function displayCategories(categories) {
     });
 }
 
-/* checkout */
+/* checkout - handled in cart.html for cart page */
 function checkout() {
     const cart = JSON.parse(localStorage.getItem("cart")) || [];
     const user = JSON.parse(localStorage.getItem("loggedUser"));
@@ -306,71 +336,14 @@ function checkout() {
         return;
     }
 
-    // Show checkout modal
-    document.getElementById("checkoutModal").style.display = "flex";
-}
-
-function closeCheckout() {
-    document.getElementById("checkoutModal").style.display = "none";
-}
-
-function handleCheckout(event) {
-    event.preventDefault();
-
-    const orderTypeEl = document.querySelector('input[name="orderType"]:checked');
-    const streetEl = document.getElementById("street");
-    const cityEl = document.getElementById("city");
-    const postalCodeEl = document.getElementById("postalCode");
-    const paymentMethodEl = document.getElementById("paymentMethod");
-    const contactPhoneEl = document.getElementById("contactPhone");
-
-    // Debug logs for element references
-    console.log('orderTypeEl:', orderTypeEl);
-    console.log('streetEl:', streetEl);
-    console.log('cityEl:', cityEl);
-    console.log('postalCodeEl:', postalCodeEl);
-    console.log('paymentMethodEl:', paymentMethodEl);
-    console.log('contactPhoneEl:', contactPhoneEl);
-
-    if (!orderTypeEl || !streetEl || !cityEl || !postalCodeEl || !paymentMethodEl || !contactPhoneEl) {
-        console.error('One or more required form elements are missing from the DOM');
-        return;
+    // Show checkout modal - only on pages other than cart.html
+    const checkoutModal = document.getElementById("checkoutModal");
+    if (checkoutModal && !checkoutModal.classList.contains('modal-overlay')) {
+        checkoutModal.style.display = "flex";
+    } else if (!checkoutModal) {
+        // Redirect to cart page for checkout
+        window.location.href = 'cart.html';
     }
-
-    const orderType = orderTypeEl.value;
-    const street = streetEl.value;
-    const city = cityEl.value;
-    const postalCode = postalCodeEl.value;
-    const paymentMethod = paymentMethodEl.value;
-    const contactPhone = contactPhoneEl.value;
-
-    const cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-    const items = cart.map(item => ({ id: item.id, quantity: item.quantity }));
-
-    fetch(`${API_BASE}/api/orders`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        credentials: 'include',
-        body: JSON.stringify({ order_type: orderType, street, city, postal_code: postalCode, payment_method: paymentMethod, contact_phone: contactPhone, items })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            alert("Order placed successfully!");
-            localStorage.removeItem("cart");
-            updateCartDisplay();
-            closeCheckout();
-        } else {
-            showErrorMessage("checkoutMessage", data.message);
-        }
-    })
-    .catch(err => {
-        console.error(err);
-        showErrorMessage("checkoutMessage", "Checkout failed.");
-    });
 }
 
 /* login modal */
