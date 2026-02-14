@@ -49,11 +49,17 @@ router.get("/orders", authenticateToken, requireAdmin, (req, res) => {
 
 // Helper function to validate order input
 const validateOrderInput = (body) => {
-    const { order_type, street, city, postal_code, items, payment_method, contact_phone } = body;
+    const { order_type, street, city, postal_code, address, items, payment_method, contact_phone } = body;
     if (!order_type) return "Order type is required";
-    if (!street) return "Street is required";
-    if (!city) return "City is required";
-    if (!postal_code) return "Postal code is required";
+    
+    // Support both separate fields and combined address
+    const hasSeparateFields = street && city && postal_code;
+    const hasCombinedAddress = address && typeof address === 'string' && address.length > 0;
+    
+    if (!hasSeparateFields && !hasCombinedAddress) {
+        return "Address information is required (street, city, postal_code or combined address)";
+    }
+    
     if (!items || !Array.isArray(items) || items.length === 0) return "Items are required";
     for (const item of items) {
         if (!item.id || !item.quantity) return "Each item must have id and quantity";
@@ -92,7 +98,7 @@ router.post("/orders", authenticateToken, async (req, res) => {
         return res.json({ success: false, message: validationError });
     }
 
-    const { order_type, street, city, postal_code, items, payment_method, contact_phone } = req.body;
+    const { order_type, street, city, postal_code, address, items, payment_method, contact_phone } = req.body;
     const customer_id = req.user.id;
 
     try {
@@ -100,9 +106,34 @@ router.post("/orders", authenticateToken, async (req, res) => {
 
         await queryAsync('BEGIN TRANSACTION');
 
-        const address = `${street}, ${city}, ${postal_code}`;
+        // Handle both separate fields and combined address
+        let finalStreet, finalCity, finalPostalCode, finalAddress;
+        
+        if (street && city && postal_code) {
+            // Use separate fields
+            finalStreet = street;
+            finalCity = city;
+            finalPostalCode = postal_code;
+            finalAddress = `${street}, ${city}, ${postal_code}`;
+        } else if (address) {
+            // Parse combined address or use as-is
+            finalAddress = address;
+            // Try to parse if it contains commas
+            const parts = address.split(',').map(p => p.trim());
+            if (parts.length >= 3) {
+                finalStreet = parts[0];
+                finalCity = parts[parts.length - 2];
+                finalPostalCode = parts[parts.length - 1];
+            } else {
+                // Use defaults if can't parse
+                finalStreet = address;
+                finalCity = 'Unknown';
+                finalPostalCode = '00000';
+            }
+        }
+
         const orderSql = "INSERT INTO orders (customer_id, order_type, address, street, city, postal_code, total_price, payment_method, contact_phone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        const result = await queryAsync(orderSql, [customer_id, order_type, address, street, city, postal_code, total_price, payment_method, contact_phone]);
+        const result = await queryAsync(orderSql, [customer_id, order_type, finalAddress, finalStreet, finalCity, finalPostalCode, total_price, payment_method, contact_phone]);
         const orderId = result.insertId;
 
         if (normalizedItems.length > 0) {
@@ -110,6 +141,13 @@ router.post("/orders", authenticateToken, async (req, res) => {
         }
 
         await queryAsync('COMMIT');
+        
+        // Emit socket event for real-time updates
+        const io = req.app.get('io');
+        if (io) {
+            io.emit('orderCreated', { id: orderId, customer_id, order_type, status: 'pending', total_price });
+        }
+        
         res.json({ success: true, message: "Order placed successfully", orderId });
     } catch (err) {
         console.error('Order creation error:', err);

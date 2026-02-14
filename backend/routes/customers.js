@@ -1,14 +1,15 @@
 import express from 'express';
 import db from '../db.js';
-const router = express.Router();
 import jwt from 'jsonwebtoken';
+import { JWT_SECRET } from '../middleware/auth.js';
+const router = express.Router();
 
 // Middleware to check auth
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader?.split(' ')[1];
     if (!token) return res.status(401).json({ success: false, message: 'Access token required' });
-    jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key', (err, user) => {
+    jwt.verify(token, JWT_SECRET, (err, user) => {
         if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
         req.user = user;
         next();

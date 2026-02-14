@@ -1,5 +1,3 @@
-const API_BASE = globalThis.API_BASE || `http://${globalThis.location.hostname}:3000`;
-
 document.addEventListener("DOMContentLoaded", function () {
     const user = JSON.parse(localStorage.getItem("loggedUser"));
     if (!user) {
@@ -14,10 +12,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const menuItems = document.querySelectorAll(".account-menu li");
     menuItems.forEach(item => {
         item.addEventListener("click", function() {
-            const sectionId = this.dataset.sectionId;
+            const sectionId = this.dataset.section;
             showSection(sectionId);
         });
     });
+
+    // Update cart badge on load
+    updateCartBadge();
 });
 
 function showSection(sectionId) {
@@ -34,17 +35,22 @@ function showSection(sectionId) {
     document.querySelector(`[data-section="${sectionId}"]`).classList.add("active");
 }
 
-function showService(serviceId, e) {
+function showService(serviceId) {
     const services = document.querySelectorAll(".service-section");
     services.forEach(sec => {
         sec.classList.remove("active");
     });
     document.getElementById(serviceId).classList.add("active");
+    
+    // Update tab buttons
     const tabs = document.querySelectorAll(".service-tab");
     tabs.forEach(tab => {
         tab.classList.remove("active");
+        // Check if this tab's onclick contains the serviceId
+        if (tab.getAttribute("onclick")?.includes(`'${serviceId}'`)) {
+            tab.classList.add("active");
+        }
     });
-    e.target.classList.add("active");
 }
 
 function loadProfile() {
@@ -261,7 +267,18 @@ document.addEventListener("click", function(event) {
 });
 
 function goToMyAccount() {
-    // Already on my-account page
+    // Already on my-account page, no action needed
+    console.log("Already on My Account page");
+}
+
+function updateCartBadge() {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    const badge = document.getElementById('cartBadge');
+    if (badge) {
+        badge.textContent = totalItems;
+        badge.style.display = totalItems > 0 ? 'flex' : 'none';
+    }
 }
 
 function showLogoutConfirm() {

@@ -4,7 +4,8 @@ let editingProductId = null;
 let currentPage = 1;
 let totalPages = 1;
 
-const API_BASE = globalThis.location.origin;
+// API_BASE is now defined in config.js
+// const API_BASE = globalThis.location.origin;
 
 document.addEventListener("DOMContentLoaded", () => {
     // Ensure dashboard is shown on load

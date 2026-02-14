@@ -25,10 +25,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }, 2000);
 });
 
-// API base for all requests (handles dynamic port)
-const API_BASE = globalThis.API_BASE || `http://${globalThis.location.hostname}:3000`;
+// API_BASE is set by config.js which is loaded before this script
+// const API_BASE = globalThis.API_BASE || `http://${globalThis.location.hostname}:3000`;
 
 /* section switching */
+
 function showSection(sectionId) {
     const sections = document.querySelectorAll(".section");
     sections.forEach(sec => {
@@ -180,16 +181,13 @@ function toggleCart() {
 }
 
 function addToCart(id, name, price, image = '') {
-function addToCart(id, name, price, image = '') {
     let cart = JSON.parse(localStorage.getItem("cart")) || [];
     const existing = cart.find(item => item.id === id);
 
     if (existing) {
         existing.quantity += 1;
         if (!existing.image) existing.image = image;
-        if (!existing.image) existing.image = image;
     } else {
-        cart.push({ id, name, price, quantity: 1, image });
         cart.push({ id, name, price, quantity: 1, image });
     }
 
@@ -233,17 +231,11 @@ function updateCartDisplay() {
         return;
     }
     console.log('updateCartDisplay: overwriting cartItems with cart preview');
-    if (!cartBody) {
-        console.log('cartBody not found, returning');
-        return;
-    }
-    console.log('updateCartDisplay: overwriting cartItems with cart preview');
 
     cartBody.innerHTML = "";
     let total = 0;
     let count = 0;
 
-    cart.forEach((item, index) => {
     cart.forEach((item, index) => {
         total += item.price * item.quantity;
         count += item.quantity;
@@ -251,12 +243,6 @@ function updateCartDisplay() {
         const row = document.createElement("div");
         row.className = "cart-item";
         row.innerHTML = `
-            <img src="${item.image || 'assets/default.jpg'}" alt="${item.name}" class="cart-item-image">
-            <div class="cart-item-details">
-                <p>${item.name} (x${item.quantity})</p>
-                <p>Rs. ${item.price * item.quantity}</p>
-            </div>
-            <button onclick="removeFromCart(${index})" class="remove-btn">Remove</button>
             <img src="${item.image || 'assets/default.jpg'}" alt="${item.name}" class="cart-item-image">
             <div class="cart-item-details">
                 <p>${item.name} (x${item.quantity})</p>
@@ -280,7 +266,6 @@ document.addEventListener("DOMContentLoaded", () => {
         renderCart();
     }
 });
-
 
 /* load categories */
 function loadCategories() {
@@ -342,7 +327,8 @@ function checkout() {
         checkoutModal.style.display = "flex";
     } else if (!checkoutModal) {
         // Redirect to cart page for checkout
-        window.location.href = 'cart.html';
+        globalThis.location.href = 'cart.html';
+
     }
 }
 
@@ -557,7 +543,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-
 /* register modal */
 function showRegister() {
     document.getElementById("registerModal").style.display = "flex";
@@ -675,4 +660,5 @@ function closeNewsletter() {
     document.getElementById("newsletterModal").style.display = "none";
 }
 
+// Initialize cart display on load
 updateCartDisplay();

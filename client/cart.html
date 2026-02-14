@@ -7,9 +7,11 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="js/config.js"></script>
     <script src="js/script.js" defer></script>
 </head>
 <body>
+
 
 <!-- HEADER -->
 <header class="header">
@@ -184,17 +186,17 @@
             <div class="order-type-selection">
                 <h3>Select Delivery Method</h3>
                 <div class="order-type-cards">
-                    <div class="order-type-card selected" data-type="delivery" onclick="selectOrderType('delivery')">
+                    <button class="order-type-card selected" data-type="delivery" onclick="selectOrderType('delivery')">
                         <i class="fas fa-truck"></i>
                         <span class="card-label">Home Delivery</span>
                         <span class="card-desc">Get it delivered to your doorstep</span>
                         <span class="card-badge">Free</span>
-                    </div>
-                    <div class="order-type-card" data-type="pickup" onclick="selectOrderType('pickup')">
+                    </button>
+                    <button class="order-type-card" data-type="pickup" onclick="selectOrderType('pickup')">
                         <i class="fas fa-store"></i>
                         <span class="card-label">Store Pickup</span>
                         <span class="card-desc">Collect from our store</span>
-                    </div>
+                    </button>
                 </div>
             </div>
             
@@ -500,136 +502,292 @@ function loadCart() {
     document.getElementById('total').textContent = `Rs. ${total.toFixed(2)}`;
 }
 
-function updateQuantity(index, newQuantity) {
-    console.log('updateQuantity called with index:', index, 'newQuantity:', newQuantity);
-    if (newQuantity < 1) {
-        console.log('newQuantity < 1, returning without update');
-        return;
-    }
-    try {
-        const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        cart[index].quantity = newQuantity;
-        localStorage.setItem('cart', JSON.stringify(cart));
-        console.log('Updated cart, calling loadCart');
-        loadCart();
-    } catch (e) {
-        console.error('Error updating quantity:', e);
-    }
-}
-
-function removeFromCart(index) {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    cart.splice(index, 1);
-    localStorage.setItem('cart', JSON.stringify(cart));
-    loadCart();
-    updateCartDisplay();
-}
-
-function proceedToCheckout() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        showLogin();
-        return;
-    }
-    document.getElementById('checkoutModal').style.display = 'block';
-    const orderType = localStorage.getItem('orderType') || 'delivery';
-    const modalOrderTypeRadio = document.querySelector(`#checkoutModal input[name="orderType"][value="${orderType}"]`);
-    if (modalOrderTypeRadio) modalOrderTypeRadio.checked = true;
-    document.querySelectorAll('#checkoutModal input[name="orderType"]').forEach(radio => {
-        radio.addEventListener('change', function() {
-            localStorage.setItem('orderType', this.value);
-        });
-    });
-}
-
-function closeCheckout() {
-    document.getElementById('checkoutModal').style.display = 'none';
-}
-
-// Close modal on ESC key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const modal = document.getElementById('checkoutModal');
-        if (modal && modal.style.display === 'flex') {
-            closeCheckout();
-        }
-    }
-});
-
-// Close modal on backdrop click
-document.getElementById('checkoutModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeCheckout();
-    }
-});
-
-function closeOrderConfirmation() {
-    document.getElementById('orderConfirmationModal').style.display = 'none';
-    globalThis.location.href = 'my-account.html';
-}
-
-function populateOrderConfirmation(cart, orderType) {
-    const details = document.getElementById('orderDetails');
-    const total = document.getElementById('total').textContent;
-    let itemsHtml = '';
-    cart.forEach(item => {
-        itemsHtml += `<p>${item.name} x ${item.quantity} - Rs. ${(item.price * item.quantity).toFixed(2)}</p>`;
-    });
-    details.innerHTML = `
-        <p><strong>Order Type:</strong> ${orderType.charAt(0).toUpperCase() + orderType.slice(1)}</p>
-        <p><strong>Total:</strong> ${total}</p>
-        <h4>Items:</h4>
-        ${itemsHtml}
-    `;
-}
-
-function handleCheckout(event, orderTypeOverride) {
-    event.preventDefault();
-    try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-            showLogin();
-            return;
+        function updateQuantity(index, newQuantity) {
+            console.log('updateQuantity called with index:', index, 'newQuantity:', newQuantity);
+            if (newQuantity < 1) {
+                console.log('newQuantity < 1, returning without update');
+                return;
+            }
+            try {
+                const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                cart[index].quantity = newQuantity;
+                localStorage.setItem('cart', JSON.stringify(cart));
+                console.log('Updated cart, calling loadCart');
+                loadCart();
+            } catch (e) {
+                console.error('Error updating quantity:', e);
+            }
         }
 
-    const formData = new FormData(event.target);
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-
-    const orderData = {
-        order_type: formData.get('orderType') || 'delivery',
-        payment_method: formData.get('paymentMethod'),
-        address: `${formData.get('street')}, ${formData.get('city')}, ${formData.get('postal_code')}`,
-        contact_phone: formData.get('contact_phone'),
-        items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
-    };
-
-    fetch('/api/orders', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify(orderData)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
+        function removeFromCart(index) {
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-            const orderType = formData.get('orderType') || 'delivery';
-            localStorage.removeItem('cart');
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            loadCart();
             updateCartDisplay();
-            populateOrderConfirmation(cart, orderType);
-            document.getElementById('orderConfirmationModal').style.display = 'block';
-        } else {
-            showErrorMessage('checkoutMessage', data.message);
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showErrorMessage('checkoutMessage', 'Error placing order. Please try again.');
-    });
-}
-</script>
 
-</body>
+        function proceedToCheckout() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showLogin();
+                return;
+            }
+            
+            // Populate order summary in modal
+            populateCheckoutSummary();
+            
+            // Show modal with flex display for proper centering
+            const modal = document.getElementById('checkoutModal');
+            modal.style.display = 'flex';
+            modal.classList.add('open');
+            
+            // Set default order type
+            selectOrderType('delivery');
+        }
+
+        function closeCheckout() {
+            const modal = document.getElementById('checkoutModal');
+            modal.style.display = 'none';
+            modal.classList.remove('open');
+        }
+
+        // Close modal on ESC key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('checkoutModal');
+                if (modal && modal.classList.contains('open')) {
+                    closeCheckout();
+                }
+            }
+        });
+
+        // Close modal on backdrop click
+        document.getElementById('checkoutModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCheckout();
+            }
+        });
+
+        function selectOrderType(type) {
+            // Remove selected class from all cards
+            document.querySelectorAll('.order-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            // Add selected class to clicked card
+            document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+            
+            // Show/hide appropriate form
+            const deliveryForm = document.getElementById('deliveryForm');
+            const pickupForm = document.getElementById('pickupForm');
+            
+            if (type === 'delivery') {
+                deliveryForm.style.display = 'block';
+                pickupForm.style.display = 'none';
+            } else {
+                deliveryForm.style.display = 'none';
+                pickupForm.style.display = 'block';
+            }
+            
+            // Update order summary in the visible form
+            populateCheckoutSummary();
+        }
+
+        function populateCheckoutSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            let subtotal = 0;
+            let itemsHtml = '';
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                itemsHtml += `<div class="summary-item">${item.name} x${item.quantity} - Rs. ${itemTotal.toFixed(2)}</div>`;
+            });
+            
+            const total = subtotal;
+            
+            // Update delivery form summary
+            const modalCartItems = document.getElementById('modalCartItems');
+            const modalSubtotal = document.getElementById('modalSubtotal');
+            const modalTotal = document.getElementById('modalTotal');
+            const btnTotal = document.getElementById('btnTotal');
+            
+            if (modalCartItems) modalCartItems.innerHTML = itemsHtml;
+            if (modalSubtotal) modalSubtotal.textContent = `Rs. ${subtotal.toFixed(2)}`;
+            if (modalTotal) modalTotal.textContent = `Rs. ${total.toFixed(2)}`;
+            if (btnTotal) btnTotal.textContent = total.toFixed(2);
+            
+            // Update pickup form summary
+            const modalCartItemsPickup = document.getElementById('modalCartItemsPickup');
+            const modalSubtotalPickup = document.getElementById('modalSubtotalPickup');
+            const modalTotalPickup = document.getElementById('modalTotalPickup');
+            const btnTotalPickup = document.getElementById('btnTotalPickup');
+            
+            if (modalCartItemsPickup) modalCartItemsPickup.innerHTML = itemsHtml;
+            if (modalSubtotalPickup) modalSubtotalPickup.textContent = `Rs. ${subtotal.toFixed(2)}`;
+            if (modalTotalPickup) modalTotalPickup.textContent = `Rs. ${total.toFixed(2)}`;
+            if (btnTotalPickup) btnTotalPickup.textContent = total.toFixed(2);
+        }
+
+
+        function handleOrderTypeKeyDown(event, type) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault(); // Prevent space from scrolling
+                selectOrderType(type);
+            }
+        }
+
+        function closeOrderConfirmation() {
+            document.getElementById('orderConfirmationModal').style.display = 'none';
+            globalThis.location.href = 'my-account.html';
+        }
+
+        function populateOrderConfirmation(cart, orderType) {
+            const details = document.getElementById('orderDetails');
+            const total = document.getElementById('total').textContent;
+            let itemsHtml = '';
+            cart.forEach(item => {
+                itemsHtml += `<p>${item.name} x ${item.quantity} - Rs. ${(item.price * item.quantity).toFixed(2)}</p>`;
+            });
+            details.innerHTML = `
+                <p><strong>Order Type:</strong> ${orderType.charAt(0).toUpperCase() + orderType.slice(1)}</p>
+                <p><strong>Total:</strong> ${total}</p>
+                <h4>Items:</h4>
+                ${itemsHtml}
+            `;
+        }
+
+        function handleCheckout(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showLogin();
+                return;
+            }
+            
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            // Get selected order type from the UI
+            const selectedOrderTypeCard = document.querySelector('.order-type-card.selected');
+            const orderType = selectedOrderTypeCard ? selectedOrderTypeCard.dataset.type : 'delivery';
+            
+            const formData = new FormData(document.getElementById('checkoutForm'));
+            
+            // Build address from form fields
+            const address1 = formData.get('address1') || '';
+            const city = formData.get('city') || '';
+            const postalCode = formData.get('postal_code') || '';
+            const fullAddress = `${address1}, ${city}, ${postalCode}`;
+            
+            const orderData = {
+                order_type: orderType,
+                payment_method: 'cash', // Default to cash on delivery
+                address: fullAddress,
+                street: address1,
+                city: city,
+                postal_code: postalCode,
+                contact_phone: formData.get('contact_phone'),
+                items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
+            };
+
+            console.log('Submitting order:', orderData);
+            console.log('API endpoint:', `${API_BASE}/api/orders`);
+
+            fetch(`${API_BASE}/api/orders`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(orderData)
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    const savedCart = [...cart]; // Copy cart before clearing
+                    localStorage.removeItem('cart');
+                    updateCartDisplay();
+                    loadCart(); // Refresh cart display
+                    populateOrderConfirmation(savedCart, orderType);
+                    closeCheckout();
+                    document.getElementById('orderConfirmationModal').style.display = 'block';
+                } else {
+                    alert(data.message || 'Failed to place order');
+                }
+            })
+            .catch(error => {
+                console.error('Error placing order:', error);
+                alert('Error placing order. Please check your connection and try again.');
+            });
+        }
+
+        function handlePickupCheckout(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            if (!token) {
+                showLogin();
+                return;
+            }
+            
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            const formData = new FormData(document.getElementById('pickupFormEl'));
+            
+            const orderData = {
+                order_type: 'pickup',
+                payment_method: 'cash',
+                address: 'Store Pickup - MKB Supermarket Main Branch',
+                street: 'Store Pickup',
+                city: 'Colombo',
+                postal_code: '00100',
+                contact_phone: formData.get('pickupPhone'),
+                items: cart.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }))
+            };
+
+            console.log('Submitting pickup order:', orderData);
+
+            fetch(`${API_BASE}/api/orders`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(orderData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const savedCart = [...cart];
+                    localStorage.removeItem('cart');
+                    updateCartDisplay();
+                    loadCart();
+                    populateOrderConfirmation(savedCart, 'pickup');
+                    closeCheckout();
+                    document.getElementById('orderConfirmationModal').style.display = 'block';
+                } else {
+                    alert(data.message || 'Failed to place order');
+                }
+            })
+            .catch(error => {
+                console.error('Error placing pickup order:', error);
+                alert('Error placing order. Please check your connection and try again.');
+            });
+        }
+
+        </script>
+
+
+    </body>
 </html>
