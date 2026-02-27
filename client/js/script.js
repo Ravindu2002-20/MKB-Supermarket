@@ -196,16 +196,19 @@ function addToCart(id, name, price, image = '') {
 }
 
 function removeFromCart(index) {
-    // Skip if we're on the full cart page - let cart.html handle it
-    if (globalThis.location.pathname.includes('/cart.html') || globalThis.location.pathname === '/cart.html') {
-        return;
-    }
+    console.log('removeFromCart called with index:', index);
     let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    console.log('Current cart before removal:', cart);
+    
     if (index >= 0 && index < cart.length) {
         cart.splice(index, 1);
         localStorage.setItem("cart", JSON.stringify(cart));
-        updateCartDisplay();
-        // Also update header badge
+        console.log('Cart after removal:', cart);
+        
+        // Reload the page to refresh the cart display
+        globalThis.location.reload();
+        
+        // Update header badge
         const badge = document.getElementById('cartBadge');
         if (badge) {
             const count = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -216,12 +219,31 @@ function removeFromCart(index) {
 }
 
 function updateCartDisplay() {
-    // Skip if we're on the full cart page - let loadCart() handle it
+    // Skip if we're on the full cart page EXCEPT for updating the cart badge
     if (globalThis.location.pathname.includes('/cart.html') || globalThis.location.pathname === '/cart.html') {
+        // Still update the cart badge in header even on cart page
+        const badge = document.getElementById('cartBadge');
+        if (badge) {
+            try {
+                const cart = JSON.parse(localStorage.getItem("cart") || '[]');
+                const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'flex' : 'none';
+            } catch (e) {
+                badge.textContent = 0;
+                badge.style.display = 'none';
+            }
+        }
         return;
     }
     console.log('updateCartDisplay called, pathname:', globalThis.location.pathname);
-    const cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let cart = [];
+    try {
+        cart = JSON.parse(localStorage.getItem("cart") || '[]');
+    } catch (e) {
+        console.error('Error parsing cart:', e);
+        cart = [];
+    }
     const cartBody = document.getElementById("cartItems");
     const totalElement = document.getElementById("cartTotal");
     const badge = document.getElementById("cartBadge");
@@ -311,12 +333,10 @@ function checkout() {
     const user = JSON.parse(localStorage.getItem("loggedUser"));
 
     if (cart.length === 0) {
-        alert("Your cart is empty.");
         return;
     }
 
     if (!user) {
-        alert("Please login to checkout.");
         showLogin();
         return;
     }
@@ -638,15 +658,11 @@ function submitContactForm(event) {
     .then(result => {
         console.log('Response result:', result);
         if (result.success) {
-            alert("Message sent successfully.");
             form.reset();
-        } else {
-            alert(result.message);
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Failed to send message.");
     });
 }
 

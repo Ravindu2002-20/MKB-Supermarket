@@ -73,13 +73,10 @@ function loadProfile() {
             document.getElementById("viewPhone").textContent = data.customer.phone;
             // Start in view mode
             switchToViewMode();
-        } else {
-            alert(data.message);
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Failed to load profile");
     });
 }
 
@@ -177,13 +174,10 @@ function loadOrders() {
     .then(data => {
         if (data.success) {
             displayOrders(data.orders);
-        } else {
-            alert(data.message);
         }
     })
     .catch(err => {
         console.error(err);
-        alert("Failed to load orders");
     });
 }
 
@@ -213,31 +207,8 @@ function displayOrders(orders) {
                 ${itemsHtml}
                 <p><strong>Total: Rs. ${total}</strong></p>
             </div>
-            ${order.status == 'ready' ? `<button class="btn btn-danger" onclick="cancelOrder(${order.id})">Cancel Order</button>` : ''}
         `;
         container.appendChild(orderDiv);
-    });
-}
-
-function cancelOrder(id) {
-    if (!confirm("Are you sure you want to cancel this order?")) return;
-    const token = localStorage.getItem("token");
-    fetch(`${API_BASE}/api/orders/${id}/cancel`, {
-        method: "DELETE",
-        headers: {
-            "Authorization": `Bearer ${token}`
-        }
-    })
-    .then(res => res.json())
-    .then(result => {
-        alert(result.message);
-        if (result.success) {
-            loadOrders(); // Reload
-        }
-    })
-    .catch(err => {
-        console.error(err);
-        alert("Failed to cancel order");
     });
 }
 
@@ -274,7 +245,7 @@ function goToMyAccount() {
 function updateCartBadge() {
     const cart = JSON.parse(localStorage.getItem('cart') || '[]');
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const badge = document.getElementById('cartBadge');
+    const badge = document.getElementById("cartBadge");
     if (badge) {
         badge.textContent = totalItems;
         badge.style.display = totalItems > 0 ? 'flex' : 'none';

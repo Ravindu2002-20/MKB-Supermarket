@@ -213,7 +213,11 @@ function applyUrlFilters() {
 }
 
 function addToCart(id, name, price, image = '') {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let cart = [];
+    const storedCart = localStorage.getItem('cart');
+    if (storedCart) {
+        cart = JSON.parse(storedCart);
+    }
     const existingItem = cart.find(item => item.id === id);
 
     if (existingItem) {
@@ -224,11 +228,14 @@ function addToCart(id, name, price, image = '') {
 
     localStorage.setItem('cart', JSON.stringify(cart));
     updateCartBadge();
-    alert('Product added to cart!');
 }
 
 function updateCartBadge() {
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    let cart = [];
+    const storedCart = localStorage.getItem('cart');
+    if (storedCart) {
+        cart = JSON.parse(storedCart);
+    }
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
     const badge = document.getElementById('cartBadge');
     if (badge) {

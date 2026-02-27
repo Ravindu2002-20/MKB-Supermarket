@@ -97,10 +97,6 @@
                     <span>Subtotal:</span>
                     <span id="subtotal">Rs. 0.00</span>
                 </div>
-                <div class="summary-row">
-                    <span>Delivery:</span>
-                    <span>Free</span>
-                </div>
                 <div class="summary-row total">
                     <span>Total:</span>
                     <span id="total">Rs. 0.00</span>
@@ -146,7 +142,7 @@
                     <h4>Customer Service</h4>
                     <ul>
                         <li><button class="btn-a" type="button" onclick="handleMyAccountClick()">My Account</button></li>
-                        <li><a href="my-account.html?section=delivery">Delivery Information</a></li>
+                        <li><a href="my-account.html?section=terms">Terms & Conditions</a></li>
                         <li><a href="my-account.html?section=return">Return Policy</a></li>
                         <li><a href="my-account.html?section=faq">FAQ</a></li>
                     </ul>
@@ -190,7 +186,6 @@
                         <i class="fas fa-truck"></i>
                         <span class="card-label">Home Delivery</span>
                         <span class="card-desc">Get it delivered to your doorstep</span>
-                        <span class="card-badge">Free</span>
                     </button>
                     <button class="order-type-card" data-type="pickup" onclick="selectOrderType('pickup')">
                         <i class="fas fa-store"></i>
@@ -247,10 +242,6 @@
                                 <div class="summary-line">
                                     <span>Subtotal:</span>
                                     <span id="modalSubtotal">Rs. 0.00</span>
-                                </div>
-                                <div class="summary-line">
-                                    <span>Delivery:</span>
-                                    <span>Free</span>
                                 </div>
                                 <div class="summary-line total">
                                     <span>Total:</span>
@@ -667,7 +658,6 @@ function loadCart() {
             
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
             if (cart.length === 0) {
-                alert('Your cart is empty!');
                 return;
             }
             
@@ -719,13 +709,10 @@ function loadCart() {
                     populateOrderConfirmation(savedCart, orderType);
                     closeCheckout();
                     document.getElementById('orderConfirmationModal').style.display = 'block';
-                } else {
-                    alert(data.message || 'Failed to place order');
                 }
             })
             .catch(error => {
                 console.error('Error placing order:', error);
-                alert('Error placing order. Please check your connection and try again.');
             });
         }
 
@@ -739,7 +726,6 @@ function loadCart() {
             
             const cart = JSON.parse(localStorage.getItem('cart') || '[]');
             if (cart.length === 0) {
-                alert('Your cart is empty!');
                 return;
             }
             
@@ -776,13 +762,10 @@ function loadCart() {
                     populateOrderConfirmation(savedCart, 'pickup');
                     closeCheckout();
                     document.getElementById('orderConfirmationModal').style.display = 'block';
-                } else {
-                    alert(data.message || 'Failed to place order');
                 }
             })
             .catch(error => {
                 console.error('Error placing pickup order:', error);
-                alert('Error placing order. Please check your connection and try again.');
             });
         }
 

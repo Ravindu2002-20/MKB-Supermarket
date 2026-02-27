@@ -159,8 +159,8 @@
                 </div>
                 <div class="service-card">
                     <div class="service-tabs">
-                        <button class="service-tab active" onclick="showService('delivery')">
-                            <i class="fas fa-truck"></i> Delivery Information
+                        <button class="service-tab active" onclick="showService('terms')">
+                            <i class="fas fa-file-alt"></i> Terms & Conditions
                         </button>
                         <button class="service-tab" onclick="showService('return')">
                             <i class="fas fa-undo"></i> Return Policy
@@ -170,18 +170,41 @@
                         </button>
                     </div>
                     <div id="serviceContent">
-                        <div id="delivery" class="service-section active">
-                            <h3>Delivery Information</h3>
-                            <p>Here you can place orders. We offer fast and reliable delivery services to ensure your groceries arrive fresh and on time.</p>
+                        <div id="terms" class="service-section active">
+                            <h3>Terms & Conditions</h3>
+                            <ul class="policy-list">
+                                <li>All matters relating to your access to, and use of, the Site shall be governed by laws of the Sri Lanka. Any legal action or proceeding relating to your access to, or use of, the Site shall be instituted in a competent court in Sri Lanka. You and JMSL agree to submit to the jurisdiction of, and agree that venue is proper in such legal action or proceeding.</li>
+                                <li>We may suspend or cancel your registration immediately at our reasonable discretion or if you breach your obligations under these Terms and Conditions. You can cancel this agreement at any time by informing us via email. If you do so, you must stop using the Site. The suspension or cancellation of your registration and your right to use the Site shall not affect either party's rights or liabilities.</li>
+                                <li>We make no promise that materials on the Site are appropriate or available for use in locations outside Sri Lanka, and accessing the Site from territories where its contents are illegal or unlawful is prohibited. If you choose to access the Site from locations outside Sri Lanka, you do so on your own initiative and are responsible for compliance with local laws.</li>
+                                <li>You may not access, download, use or export the Site, or the content, software, products or services provided on the Site in violation of any other applicable laws or regulations.</li>
+                                <li>Your card details will be securely transmitted to the Bank for transaction authorization using SSL 128bit encryption. All payments will be accepted only in Sri Lankan Rupees for orders placed from Sri Lanka based on customer selection.</li>
+                                <li>You agree to defend, indemnify and hold harmless us, our officers, directors, employees, suppliers and agents from and against any and all claims, liabilities, damages, losses or expenses, including reasonable attorneys' fees and costs, arising out of or in any way connected with your access to or use of the Site.</li>
+                            </ul>
                         </div>
                         <div id="return" class="service-section">
                             <h3>Return Policy</h3>
-                            <p>If you are not satisfied with your order, you can return it within 7 days of delivery. Please contact our customer service for assistance.</p>
+                            <ul class="policy-list">
+                                <li>Once the order is out for delivery, cancellation may not be possible and delivery fee might be varied on distance.</li>
+                                <li>Customers can report faulty or incorrect items through: Customer hotline, Online chat assistant or Mobile app.</li>
+                                <li>Customers are eligible for a replacement or refund within 6 hours of delivery after standard verification process.</li>
+                                <li>Our support team will respond for complaints within 24 hours.</li>
+                                <li>Photo evidences may be requested to clarify condition of the product.</li>
+                                <li>Approved refunds will be processed within 3–5 business days.</li>
+                                <li>Refund timelines may vary depending on the customer's bank or payment provider.</li>
+                                <li>Cash-on-delivery orders may be refunded via bank transfer.</li>
+                                <li>Customers must ensure availability at the delivery address. Incorrect address details or customer unavailability may result in delivery delays or additional charges.</li>
+                                <li>We also reserves the right to refuse fulfillment of orders to those who are deemed to have misused to the Online facility while also taking off some categories due to unavailability.</li>
+                            </ul>
                         </div>
                         <div id="faq" class="service-section">
                             <h3>FAQ</h3>
-                            <p><strong>Q: How do I place an order?</strong><br>A: Browse our products, add to cart, and checkout.</p>
-                            <p><strong>Q: What payment methods do you accept?</strong><br>A: Cash on delivery.</p>
+                            <p><strong>Q: Can I purchase any amount of fresh produce?</strong><br>For the time being fresh produce can be ordered in multiples of the weight or numbers and for certain products this is fixed.</p>
+                            <p><strong>Q: Is there a limit to the number of products I can buy online?</strong><br>This can change depending on the situation where certain restrictions can be placed on some product varieties or promotions. We do not allow bulk purchases via our online platform.</p>
+                            <p><strong>Q: Can I find everything in a store through online?</strong><br>At least 95% of the products at our stores are reflected in our online range at the moment but availability and range of products vary from store to store.</p>
+                            <p><strong>Q: Is there a difference in price between in store and online for products?</strong><br>Prices reflected are the same in-store and online. However, our suppliers change prices frequently and based on the pricing changes and the stocks available at each store, these prices can temporarily vary. Promotions at the stores and online can also vary.</p>
+                            <p><strong>Q: Is there a restriction on how many orders I can place for day?</strong><br>We do not limit the number of orders per day per person at the moment. However, if external environmental factors require a change this rule will be amended without prior notice. MKB reserves the right to not fulfill any orders if deemed to be misusing the site in any way.</p>
+                            <p><strong>Q: Can I add additional products or change my order once placed?</strong><br>This facility is not available at the moment.</p>
+                            <p><strong>Q: What if the products were available when I ordered, but not when it was going to be delivered?</strong><br>Such situations can occur periodically due to stock out situations. At the point of placing the order you will also be requested if you prefer a cash refund at the point of delivery or collection or a refund back to the card in a minimum of 5 working days.</p>
                         </div>
                     </div>
                 </div>
@@ -227,7 +250,7 @@
                     <h4>Customer Service</h4>
                     <ul>
                         <li><button class="btn-a" type="button" onclick="handleMyAccountClick()">My Account</button></li>
-                        <li><a href="my-account.html?section=delivery">Delivery Information</a></li>
+                        <li><a href="my-account.html?section=terms">Terms & Conditions</a></li>
                         <li><a href="my-account.html?section=return">Return Policy</a></li>
                         <li><a href="my-account.html?section=faq">FAQ</a></li>
                     </ul>

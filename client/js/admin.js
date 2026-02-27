@@ -102,7 +102,6 @@ function loadCategories() {
         })
         .catch(error => {
             console.error('Error loading categories:', error);
-            alert('Error loading categories');
         });
 }
 
@@ -134,7 +133,6 @@ function loadProducts(page = 1) {
         })
         .catch(error => {
             console.error('Error loading products:', error);
-            alert('Error loading products');
         });
 }
 
@@ -203,7 +201,6 @@ function addProduct() {
     const category = document.getElementById("productCategory").value;
 
     if (!name || !price || !category) {
-        alert("Please fill all fields");
         return;
     }
 
@@ -214,12 +211,6 @@ function addProduct() {
     if (imageInput?.files?.[0]) {
         fd.append('image', imageInput.files[0]);
     }
-
-    console.log('Sending product data:');
-    console.log('name:', fd.get('name'));
-    console.log('price:', fd.get('price'));
-    console.log('category_id:', fd.get('category_id'));
-    console.log('image:', fd.get('image') ? 'present' : 'not present');
 
     fetch(`${API_BASE}/api/products`, {
         method: "POST",
@@ -235,13 +226,10 @@ function addProduct() {
             loadProducts(currentPage);
             loadDashboardStats();
             clearForm();
-        } else {
-            alert(data.message || "Error adding product");
         }
     })
     .catch(error => {
         console.error('Error adding product:', error);
-        alert("Error adding product");
     });
 }
 
@@ -268,7 +256,6 @@ function updateProduct() {
     const category = document.getElementById("productCategory").value;
 
     if (!name || !price || !category) {
-        alert("Please fill all fields");
         return;
     }
 
@@ -294,13 +281,10 @@ function updateProduct() {
             loadProducts(currentPage);
             loadDashboardStats();
             cancelEdit();
-        } else {
-            alert(data.message || "Error updating product");
         }
     })
     .catch(error => {
         console.error('Error updating product:', error);
-        alert("Error updating product");
     });
 }
 
@@ -320,13 +304,10 @@ function deleteProduct(id) {
         if (data.success) {
             loadProducts(currentPage);
             loadDashboardStats();
-        } else {
-            alert(data.message || "Error deleting product");
         }
     })
     .catch(error => {
         console.error('Error deleting product:', error);
-        alert("Error deleting product");
     });
 }
 
@@ -377,7 +358,6 @@ function loadOrders() {
         })
         .catch(error => {
             console.error('Error loading orders:', error);
-            alert('Error loading orders');
         });
 }
 
@@ -425,13 +405,10 @@ function updateOrderStatus(id, status) {
         if (data.success) {
             loadOrders();
             loadDashboardStats();
-        } else {
-            alert("Error updating status");
         }
     })
     .catch(error => {
         console.error('Error updating order status:', error);
-        alert("Error updating order status");
     });
 }
 
@@ -453,13 +430,10 @@ function removeOrder(id) {
         if (data.success) {
             loadOrders();
             loadDashboardStats();
-        } else {
-            alert("Error removing order");
         }
     })
     .catch(error => {
         console.error('Error removing order:', error);
-        alert("Error removing order");
     });
 }
 
@@ -480,7 +454,6 @@ function loadMessages() {
         })
         .catch(error => {
             console.error('Error loading messages:', error);
-            alert('Error loading messages');
         });
 }
 
@@ -521,13 +494,10 @@ function updateMessageStatus(id, status) {
         if (data.success) {
             loadMessages();
             loadDashboardStats();
-        } else {
-            alert("Error updating message status");
         }
     })
     .catch(error => {
         console.error('Error updating message status:', error);
-        alert("Error updating message status");
     });
 }
 
@@ -547,13 +517,10 @@ function deleteMessage(id) {
         if (data.success) {
             loadMessages();
             loadDashboardStats();
-        } else {
-            alert("Error deleting message");
         }
     })
     .catch(error => {
         console.error('Error deleting message:', error);
-        alert("Error deleting message");
     });
 }
 
@@ -574,7 +541,6 @@ function loadCustomers() {
         })
         .catch(error => {
             console.error('Error loading customers:', error);
-            alert('Error loading customers');
         });
 }
 
@@ -616,13 +582,10 @@ function deleteCustomer(id) {
         if (data.success) {
             loadCustomers();
             loadDashboardStats();
-        } else {
-            alert("Error deleting customer: " + data.message);
         }
     })
     .catch(error => {
         console.error('Error deleting customer:', error);
-        alert("Error deleting customer");
     });
 }
 
@@ -641,7 +604,6 @@ function loadDashboardStats() {
         })
         .catch(error => {
             console.error('Error loading total products:', error);
-            alert('Error loading total products');
         });
 
     const token = localStorage.getItem("token");
@@ -663,8 +625,6 @@ function loadDashboardStats() {
 
             console.error('Error loading total orders:', error);
 
-            alert('Error loading total orders');
-
         });
 
     // Load total customers (admin)
@@ -682,7 +642,6 @@ function loadDashboardStats() {
         })
         .catch(error => {
             console.error('Error loading total customers:', error);
-            alert('Error loading total customers');
         });
 
     // Load total messages (admin)
@@ -700,6 +659,5 @@ function loadDashboardStats() {
         })
         .catch(error => {
             console.error('Error loading total messages:', error);
-            alert('Error loading total messages');
         });
 }
